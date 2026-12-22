@@ -1,4 +1,5 @@
 "use client";
+import { runtimeValue } from "@/app/lib/runtime-config";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Canvas, ReplayTimelineEvent } from "@/app/interfaces/appatlas";
@@ -206,7 +207,7 @@ export function ReplayPlayer({ canvas, onClose }: { canvas: Canvas; onClose: () 
 }
 
 function Overlay({ event }: { event: ReplayTimelineEvent }) {
-  const frostSensitive = process.env.NEXT_PUBLIC_REPLAY_FROST_SENSITIVE === "1";
+  const frostSensitive = runtimeValue("replayFrostSensitive") === true;
   if (frostSensitive && event.kind === "sensitive" && event.box) {
     return (
       <div

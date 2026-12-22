@@ -1,4 +1,5 @@
 "use client";
+import { runtimeValue } from "@/app/lib/runtime-config";
 
 /**
  * Fixture preview for Playwright screenshots of real CanvasPosture components.
@@ -86,7 +87,7 @@ function enrichReport(raw: SecurityReport): SecurityReport {
 }
 
 function PreviewInner() {
-  const enabled = process.env.NEXT_PUBLIC_POSTURE_PREVIEW === "1" || process.env.NODE_ENV !== "production";
+  const enabled = runtimeValue("posturePreview") === true || process.env.NODE_ENV !== "production";
   const sp = useSearchParams();
   const theme = sp.get("theme") === "dark" ? "dark" : "light";
   const compare = sp.get("compare") === "1";

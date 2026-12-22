@@ -1,3 +1,4 @@
+import { runtimeValue } from "@/app/lib/runtime-config";
 /**
  * SIT Testing UI v2 feature flag.
  *
@@ -10,7 +11,7 @@
  * Keep the env value in a uniquely named module const so minifiers cannot
  * confuse it with webpack module bindings (e.g. short `tC` ids).
  */
-const SIT_UI_V2_BUILD_FLAG: string = process.env.NEXT_PUBLIC_SIT_UI_V2 || "";
+const SIT_UI_V2_BUILD_FLAG: string = String(runtimeValue("sitUiV2") || "");
 
 export function isSitUiV2Enabled(): boolean {
   if (typeof window !== "undefined") {

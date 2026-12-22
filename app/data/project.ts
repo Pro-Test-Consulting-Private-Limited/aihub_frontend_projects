@@ -12,14 +12,14 @@ export const AppAtlasProjectList: ProjectItem[] = [
     name: "Digital Wallet",
     due_date: "04/11/2026",
     progress: 78,
-    url: "https://app-atlas.protestcorp.com/",
+    url: "/app-atlas",
   },
   {
     id: 5,
     name: "Data Bank",
     due_date: "12/12/2026",
     progress: 45,
-    url: "https://app-atlas.protestcorp.com/",
+    url: "/app-atlas",
   },
 ];
 

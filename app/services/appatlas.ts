@@ -3,6 +3,7 @@
 import type { IPublicClientApplication, AccountInfo } from "@azure/msal-browser";
 import { getFreshIdToken, getGraphAccessToken } from "@/app/lib/auth-client";
 import { siteOrigin } from "@/app/config/urls";
+import { runtimeValue } from "@/app/lib/runtime-config";
 import type {
   AtlasConfig,
   AtlasSettings,
@@ -42,15 +43,13 @@ import { isLocalAuthBypassEnabled } from "@/app/lib/auth-bypass";
 
 type PresetPayload = DevicePresetPayload | NetworkPresetPayload | SetupPresetPayload;
 
-const BUILD_APPATLAS_API = (
-  process.env.NEXT_PUBLIC_APPATLAS_API || "https://ai-hub.protestcorp.com/atlas-api"
-).replace(/\/$/, "");
-const PROD_APPATLAS_API = "https://ai-hub.protestcorp.com/atlas-api";
+const configuredAppatlasApi = () =>
+  (String(runtimeValue("appatlasApi") || "") || "/atlas-api").replace(/\/$/, "");
 
 /** When local auth bypass is on, route through /api/dev-atlas (server injects X-Proxy-Auth). */
 export function atlasApiBase(): string {
   if (typeof window !== "undefined" && isLocalAuthBypassEnabled()) return "/api/dev-atlas";
-  return siteOrigin() ? `${siteOrigin()}/atlas-api` : BUILD_APPATLAS_API;
+  return siteOrigin() ? `${siteOrigin()}/atlas-api` : configuredAppatlasApi();
 }
 
 /** Lazy base URL (re-evaluates bypass on each access). */
@@ -954,12 +953,17 @@ export function atlasClient({ instance, accounts }: Msal) {
 
 export type AtlasClient = ReturnType<typeof atlasClient>;
 
-/** Viewer and screenshot URLs may be relative to the API, or absolute on the backend's public (prod) host. */
+/** Viewer and screenshot URLs may be relative to the API, or absolute on a backend host under /atlas-api. */
 export const atlasUrl = (url: string) => {
   const api = atlasApiBase();
   if (!/^https?:/.test(url)) return `${api}${url}`;
-  for (const base of [PROD_APPATLAS_API, BUILD_APPATLAS_API, "https://ai-hub-dev.protestcorp.com/atlas-api"]) {
-    if (url.startsWith(`${base}/`)) return `${api}${url.slice(base.length)}`;
+  try {
+    const parsed = new URL(url);
+    if (parsed.pathname === "/atlas-api" || parsed.pathname.startsWith("/atlas-api/")) {
+      return `${api}${parsed.pathname.slice("/atlas-api".length)}${parsed.search}`;
+    }
+  } catch {
+    return url;
   }
   return url;
 };

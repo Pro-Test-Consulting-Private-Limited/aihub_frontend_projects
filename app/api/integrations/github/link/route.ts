@@ -1,3 +1,4 @@
+import { runtimeValue } from "@/app/lib/runtime-config";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyRequestUser } from "@/app/lib/auth-server";
 import { OAUTH_COOKIES } from "@/lib/oauth";
@@ -5,8 +6,8 @@ import { OAUTH_COOKIES } from "@/lib/oauth";
 /** Server-side AppAtlas base; prefer the in-network URL when set. */
 const ATLAS_API = (
   process.env.APPATLAS_API_INTERNAL ||
-  process.env.NEXT_PUBLIC_APPATLAS_API ||
-  "https://ai-hub.protestcorp.com/atlas-api"
+  String(runtimeValue("appatlasApi") || "") ||
+  "http://127.0.0.1:4400/atlas-api"
 ).replace(/\/$/, "");
 
 /**

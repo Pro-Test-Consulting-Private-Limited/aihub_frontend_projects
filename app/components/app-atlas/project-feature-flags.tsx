@@ -323,7 +323,7 @@ export function ProjectFeatureFlags({ projectId }: { projectId: string }) {
               <input
                 value={hosts}
                 disabled={saving}
-                placeholder="ai-hub-dev.protestcorp.com, 127.0.0.1"
+                placeholder="app.example.com, 127.0.0.1"
                 onChange={(e) => setHosts(e.target.value)}
                 onBlur={() => void persist(flags, environment, hosts)}
                 style={{ display: "block", marginTop: 6, width: "100%", padding: "8px 10px", borderRadius: 8 }}

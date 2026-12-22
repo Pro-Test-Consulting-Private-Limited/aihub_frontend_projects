@@ -1,4 +1,5 @@
 "use client";
+import { runtimeValue } from "@/app/lib/runtime-config";
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -44,7 +45,7 @@ import { isSitUiV2Enabled } from "@/app/lib/sit-ui-v2";
 import { UserProfileMenu } from "@/app/components/user-profile-menu";
 import { fetchGraphProfilePhotoDataUrl, msalSelfKeys } from "@/app/lib/auth-client";
 
-const FIGMA_DV_ENABLED = process.env.NEXT_PUBLIC_FIGMA_INTEGRATION === "1";
+const FIGMA_DV_ENABLED = runtimeValue("figmaIntegration") === true;
 
 const tabFallback = (
   <div className="flex h-full items-center justify-center gap-2 text-[13px] text-[#7E7E7E]">

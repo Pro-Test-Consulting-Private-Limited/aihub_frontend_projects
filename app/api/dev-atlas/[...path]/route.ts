@@ -1,3 +1,4 @@
+import { runtimeValue } from "@/app/lib/runtime-config";
 import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -24,7 +25,7 @@ async function proxy(req: NextRequest, path: string[]) {
   const secret = process.env.PROXY_AUTH_SECRET || process.env.DEV_PROXY_AUTH || "";
   if (!secret) return NextResponse.json({ error: "PROXY_AUTH_SECRET not set for local bypass" }, { status: 500 });
 
-  const upstream = (process.env.APPATLAS_API_INTERNAL || process.env.NEXT_PUBLIC_APPATLAS_API || "http://127.0.0.1:4400").replace(
+  const upstream = (process.env.APPATLAS_API_INTERNAL || String(runtimeValue("appatlasApi") || "") || "http://127.0.0.1:4400").replace(
     /\/$/,
     "",
   );

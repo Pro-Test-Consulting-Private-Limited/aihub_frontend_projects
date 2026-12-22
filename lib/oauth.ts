@@ -1,3 +1,4 @@
+import { runtimeValue } from "@/app/lib/runtime-config";
 import { NextRequest, NextResponse } from "next/server";
 
 export const OAUTH_COOKIES = {
@@ -77,8 +78,8 @@ export function publicOrigin(req: NextRequest): string {
   for (const raw of [
     process.env.OAUTH_PUBLIC_ORIGIN,
     process.env.GITHUB_REDIRECT_URI,
-    process.env.NEXT_PUBLIC_MICROSOFT_ENTRA_AD_REDIRECT_URI,
-    process.env.NEXT_PUBLIC_API_BASE_URL,
+    String(runtimeValue("entraRedirectUri") || ""),
+    String(runtimeValue("apiBaseUrl") || ""),
   ]) {
     if (!raw) continue;
     try {
@@ -100,7 +101,11 @@ export function publicOrigin(req: NextRequest): string {
     /* ignore */
   }
 
-  return "https://ai-hub.protestcorp.com";
+  try {
+    return new URL(req.url).origin;
+  } catch {
+    return "";
+  }
 }
 
 export function redirectToApp(

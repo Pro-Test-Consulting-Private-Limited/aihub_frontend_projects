@@ -1,3 +1,4 @@
+import { runtimeValue } from "@/app/lib/runtime-config";
 import type { IconType } from "react-icons";
 import { SiJira, SiLinear, SiGithub, SiGitlab, SiGit, SiFigma, SiSwagger } from "react-icons/si";
 import { VscAzureDevops } from "react-icons/vsc";
@@ -23,7 +24,7 @@ export type IntegrationProviderId =
 
 /** DEV (and flagged envs) expose Figma on the Integrations page. */
 const FIGMA_ACCOUNT_ENABLED =
-  process.env.NEXT_PUBLIC_FIGMA_INTEGRATION === "1" || process.env.FIGMA_INTEGRATION === "1";
+  runtimeValue("figmaIntegration") === true;
 
 export type IntegrationProviderDef = {
   id: IntegrationProviderId;

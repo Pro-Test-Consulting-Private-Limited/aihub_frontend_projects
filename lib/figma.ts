@@ -1,3 +1,4 @@
+import { runtimeValue } from "@/app/lib/runtime-config";
 const API_BASE = "https://api.figma.com/v1";
 
 export type FigmaUser = {
@@ -8,7 +9,7 @@ export type FigmaUser = {
 };
 
 export function isFigmaIntegrationEnabled(): boolean {
-  return process.env.NEXT_PUBLIC_FIGMA_INTEGRATION === "1" || process.env.FIGMA_INTEGRATION === "1";
+  return runtimeValue("figmaIntegration") === true;
 }
 
 /**

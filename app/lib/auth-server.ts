@@ -1,7 +1,9 @@
 import { jwtVerify, createRemoteJWKSet } from "jose";
 
-const TENANT_ID = process.env.NEXT_PUBLIC_MICROSOFT_ENTRA_TENANT_ID!;
-const CLIENT_ID = process.env.NEXT_PUBLIC_MICROSOFT_ENTRA_CLIENT_ID!;
+import { runtimeValue } from "@/app/lib/runtime-config";
+
+const TENANT_ID = String(runtimeValue("entraTenantId") ?? "");
+const CLIENT_ID = String(runtimeValue("entraClientId") ?? "");
 
 const JWKS = createRemoteJWKSet(
   new URL(`https://login.microsoftonline.com/${TENANT_ID}/discovery/v2.0/keys`)

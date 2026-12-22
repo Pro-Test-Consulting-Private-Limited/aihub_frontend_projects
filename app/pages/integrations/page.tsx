@@ -1,4 +1,5 @@
 "use client";
+import { runtimeValue } from "@/app/lib/runtime-config";
 
 import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -405,7 +406,7 @@ function IntegrationsContent() {
               { name: "GitHub", status: healthToCard(github.health), detail: github.detail, checkedAt: github.checkedAt, site: github.org ? `${github.org}${github.username ? ` (@${github.username})` : ""}` : github.username ? `@${github.username}` : null },
               { name: "Swagger", status: healthToCard(swagger.health), detail: null, checkedAt: null, site: swagger.title },
               { name: "Teams", status: healthToCard(teams.health), detail: null, checkedAt: null, site: teams.label },
-              ...(process.env.NEXT_PUBLIC_FIGMA_INTEGRATION === "1"
+              ...(runtimeValue("figmaIntegration") === true
                 ? [
                     {
                       name: "Figma",

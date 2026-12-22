@@ -1,3 +1,4 @@
+import { runtimeValue } from "@/app/lib/runtime-config";
 import { NextRequest, NextResponse } from "next/server";
 import { getFigmaNodes, isFigmaIntegrationEnabled } from "@/lib/figma";
 import { runDeterministicChecks, scoreFromFindings } from "@/lib/figma-checks";
@@ -47,8 +48,8 @@ export async function POST(req: NextRequest) {
     if (canvasId) {
       const ATLAS_API = (
         process.env.APPATLAS_API_INTERNAL ||
-        process.env.NEXT_PUBLIC_APPATLAS_API ||
-        "https://ai-hub.protestcorp.com/atlas-api"
+        String(runtimeValue("appatlasApi") || "") ||
+        "http://127.0.0.1:4400/atlas-api"
       ).replace(/\/$/, "");
       const auth = req.headers.get("authorization") ?? "";
       if (auth) {

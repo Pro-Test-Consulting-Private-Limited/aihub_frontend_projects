@@ -1,3 +1,4 @@
+import { runtimeValue } from "@/app/lib/runtime-config";
 /**
  * DEV-ONLY local auth bypass for Phase A verification harness.
  *
@@ -13,7 +14,7 @@
 export function isLocalAuthBypassEnabled(): boolean {
   if (process.env.NODE_ENV === "production") return false;
   const flag =
-    process.env.AUTH_BYPASS_LOCAL === "1" || process.env.NEXT_PUBLIC_AUTH_BYPASS_LOCAL === "1";
+    process.env.AUTH_BYPASS_LOCAL === "1" || runtimeValue("authBypassLocal") === true;
   if (!flag) return false;
   if (typeof window === "undefined") return true; // next dev SSR on localhost
   const host = window.location.hostname;

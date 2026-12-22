@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState, ReactNode, useCallback 
 import { useMsal } from "@azure/msal-react";
 import { getFreshIdToken } from "@/app/lib/auth-client";
 import { isLocalAuthBypassEnabled } from "@/app/lib/auth-bypass";
+import { runtimeValue } from "@/app/lib/runtime-config";
 
 export type Project = {
   id: string;
@@ -23,9 +24,8 @@ export type Project = {
   progress?: number;
 };
 
-/** Real ai-hub-dev project id so POST /preview can resolve application_url from AI Hub DB. */
-const BYPASS_PROJECT_ID =
-  process.env.NEXT_PUBLIC_BYPASS_PROJECT_ID || "a88245fd-828f-419e-a4e5-dd47449e968a";
+/** Project id used by the local bypass, configured at runtime. */
+const BYPASS_PROJECT_ID = String(runtimeValue("bypassProjectId") || "");
 
 const BYPASS_PROJECT: Project = {
   id: BYPASS_PROJECT_ID,
@@ -36,7 +36,7 @@ const BYPASS_PROJECT: Project = {
   workspace: "Local",
   owner: "local-bypass",
   dateOfCreation: new Date().toISOString().slice(0, 10),
-  applicationUrl: process.env.NEXT_PUBLIC_BYPASS_APP_URL || "https://ai-hub-demo.protestcorp.com/",
+  applicationUrl: String(runtimeValue("bypassAppUrl") || ""),
   authRequired: false,
   authType: "",
   product: "App Atlas",
