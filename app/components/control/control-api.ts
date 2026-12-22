@@ -1,15 +1,17 @@
 "use client";
 
-/** Calls to the control panel API through the same-origin platform proxy. */
+/** Calls to the control panel API through /control/api, which the control panel frontend forwards to platform-api in control mode. */
+
+export const CONTROL_API_BASE = "/control/api";
 
 export const CONTROL_TABS = [
-  { href: "/control", label: "Customers" },
-  { href: "/control/releases", label: "Releases and rollouts" },
-  { href: "/control/trials", label: "Trials" },
-  { href: "/control/operations", label: "Operations" },
-  { href: "/control/demo", label: "Demo workspace" },
-  { href: "/control/audit", label: "Audit log" },
-  { href: "/control/staff", label: "Staff" },
+  { href: "/", label: "Customers" },
+  { href: "/releases", label: "Releases and rollouts" },
+  { href: "/trials", label: "Trials" },
+  { href: "/operations", label: "Operations" },
+  { href: "/demo", label: "Demo workspace" },
+  { href: "/audit", label: "Audit log" },
+  { href: "/staff", label: "Staff" },
 ];
 
 export class ControlRequestError extends Error {
@@ -20,9 +22,16 @@ export class ControlRequestError extends Error {
   }
 }
 
-export async function controlRequest<T = unknown>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
-  const method = init.method ?? "GET";
-  const res = await fetch(`/platform${path}`, {
+type StepUpPrompt = (reason: string) => Promise<boolean>;
+let stepUpPrompt: StepUpPrompt | null = null;
+
+/** Registers the dialog that asks for the password and authentication code before sensitive actions. */
+export function setStepUpPrompt(prompt: StepUpPrompt | null) {
+  stepUpPrompt = prompt;
+}
+
+async function send<T>(path: string, method: string, body: unknown): Promise<{ status: number; body: Record<string, unknown> & T }> {
+  const res = await fetch(`${CONTROL_API_BASE}${path}`, {
     method,
     credentials: "same-origin",
     cache: "no-store",
@@ -30,11 +39,28 @@ export async function controlRequest<T = unknown>(path: string, init: { method?:
       "content-type": "application/json",
       ...(method !== "GET" ? { "x-control-request": "1" } : {}),
     },
-    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+    body: body === undefined ? undefined : JSON.stringify(body),
   });
-  const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-  if (!res.ok) throw new ControlRequestError(res.status, String(body.error ?? `Request failed (${res.status})`));
-  return body as T;
+  const parsed = (await res.json().catch(() => ({}))) as Record<string, unknown> & T;
+  return { status: res.status, body: parsed };
+}
+
+export async function controlRequest<T = unknown>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+  const method = init.method ?? "GET";
+  let result = await send<T>(path, method, init.body);
+  if (result.status === 428 && stepUpPrompt) {
+    const confirmed = await stepUpPrompt(String(result.body.error ?? "Confirm your identity"));
+    if (confirmed) result = await send<T>(path, method, init.body);
+  }
+  if (result.status < 200 || result.status >= 300) {
+    throw new ControlRequestError(result.status, String(result.body.error ?? `Request failed (${result.status})`));
+  }
+  return result.body as T;
+}
+
+/** Confirms the staff password and a current authentication code for sensitive actions. */
+export async function confirmStepUp(password: string, code: string): Promise<void> {
+  await controlRequest("/control/auth/step-up", { method: "POST", body: { password, code } });
 }
 
 export type Customer = {

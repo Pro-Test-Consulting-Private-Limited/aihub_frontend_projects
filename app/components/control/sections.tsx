@@ -250,47 +250,6 @@ export function Trials() {
   );
 }
 
-export function Operations() {
-  const { data, error } = useControlData<{
-    installations: { id: string; install_type: string; version: string | null; last_seen: string | null; health: string | null; workspace: string | null }[];
-    logs: { files: string[]; lines: { file: string; line: string }[]; note?: string };
-  }>("/api/control/operations");
-  const [filter, setFilter] = useState("");
-  const lines = (data?.logs.lines ?? []).filter((l) => !filter || l.line.toLowerCase().includes(filter.toLowerCase()) || l.file.includes(filter));
-  return (
-    <>
-      <ErrorLine error={error} />
-      <div className="aihub-card">
-        <h3>Installations</h3>
-        <div className="aihub-table-wrap">
-          <table className="aihub-table">
-            <thead><tr><th>Workspace</th><th>Install type</th><th>Version</th><th>Health</th><th>Last seen</th></tr></thead>
-            <tbody>
-              {(data?.installations ?? []).map((i) => (
-                <tr key={i.id}><td>{i.workspace ?? "-"}</td><td>{installTypeLabel(i.install_type)}</td><td>{i.version ?? "-"}</td><td>{i.health ?? "-"}</td><td>{formatDate(i.last_seen)}</td></tr>
-              ))}
-              {data && !data.installations.length && <tr><td colSpan={5} className="aihub-empty">No installations reported.</td></tr>}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div className="aihub-card">
-        <h3>Infrastructure logs</h3>
-        <div className="hint">Emails, URLs and request bodies are removed before display.</div>
-        <div className="aihub-field">
-          <input type="search" placeholder="Filter logs" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter logs" />
-        </div>
-        {data?.logs.note && <div className="aihub-empty">{data.logs.note}</div>}
-        <div className="aihub-code" style={{ maxHeight: 480, overflow: "auto" }}>
-          {lines.map((l, i) => (
-            <div key={i}><span className="aihub-helper">[{l.file}]</span> {l.line}</div>
-          ))}
-        </div>
-      </div>
-    </>
-  );
-}
-
 export function Demo() {
   const { data, error, reload } = useControlData<{
     demos: { id: string; slug: string; name: string; status: string; demo_reset_at: string | null; host: string | null; product_name: string | null; primary_color: string | null; accent_color: string | null; logo_url: string | null }[];
@@ -388,10 +347,22 @@ export function Staff() {
         <h3>Staff</h3>
         <div className="aihub-table-wrap">
           <table className="aihub-table">
-            <thead><tr><th>Email</th><th>Name</th><th>Roles</th><th>MFA</th><th>Last sign-in</th></tr></thead>
+            <thead><tr><th>Email</th><th>Name</th><th>Roles</th><th>MFA</th><th>Status</th><th>Last sign-in</th><th></th></tr></thead>
             <tbody>
               {(data?.staff ?? []).map((s) => (
-                <tr key={s.id}><td>{s.email}</td><td>{s.name ?? "-"}</td><td>{s.roles.join(", ").replace(/_/g, " ")}</td><td>{s.mfa_enabled ? "enrolled" : "pending"}</td><td>{formatDate(s.last_login)}</td></tr>
+                <tr key={s.id}>
+                  <td>{s.email}</td><td>{s.name ?? "-"}</td><td>{s.roles.join(", ").replace(/_/g, " ")}</td><td>{s.mfa_enabled ? "enrolled" : "pending"}</td>
+                  <td>{s.disabled ? <span className="aihub-badge fail">disabled</span> : <span className="aihub-badge status">active</span>}</td>
+                  <td>{formatDate(s.last_login)}</td>
+                  <td>
+                    <select aria-label={`Roles for ${s.email}`} value={s.roles[0] ?? "support"} onChange={async (e) => { if (await post(`/api/control/staff/${s.id}`, { roles: [e.target.value] }, "Staff roles changed")) void reload(); }}>
+                      {(data?.roles ?? []).map((r) => <option key={r} value={r}>{r.replace(/_/g, " ")}</option>)}
+                    </select>
+                    <button className="aihub-btn ghost small ml-2" type="button" onClick={async () => { if (await post(`/api/control/staff/${s.id}`, { disabled: !s.disabled }, s.disabled ? "Staff account enabled" : "Staff account disabled")) void reload(); }}>
+                      {s.disabled ? "Enable" : "Disable"}
+                    </button>
+                  </td>
+                </tr>
               ))}
             </tbody>
           </table>

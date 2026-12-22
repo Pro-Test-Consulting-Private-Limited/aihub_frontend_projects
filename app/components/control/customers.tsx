@@ -30,7 +30,7 @@ function counts(map: Record<string, number> | undefined) {
   return entries.length ? entries.map(([k, v]) => `${k.replace(/_/g, " ")}: ${v}`).join(", ") : "-";
 }
 
-export function CreateWorkspaceWizard({ onCreated, onClose }: { onCreated: () => void; onClose: () => void }) {
+export function CreateWorkspaceWizard({ onCreated, onClose, productDomain = "" }: { onCreated: () => void; onClose: () => void; productDomain?: string }) {
   const [step, setStep] = useState(0);
   const [form, setForm] = useState({
     name: "",
@@ -113,7 +113,7 @@ export function CreateWorkspaceWizard({ onCreated, onClose }: { onCreated: () =>
               <div className="aihub-field">
                 <label htmlFor="ws-slug">Slug</label>
                 <input id="ws-slug" type="text" placeholder="acme" value={form.slug} onChange={(e) => set({ slug: e.target.value })} />
-                <div className="aihub-helper">Used for the workspace address.</div>
+                <div className="aihub-helper">The workspace address is &lt;slug&gt;.{productDomain || "&lt;product domain&gt;"}.</div>
               </div>
             </div>
           )}
@@ -359,10 +359,89 @@ function LifecycleCard({ customer, roles, onChange, deletionRequest }: {
   );
 }
 
-export default function Customers() {
+type Entitlement = { feature: string; enabled: boolean; valid_until: string | null; limits: Record<string, unknown> };
+
+const MAPPED_FEATURES = [
+  { feature: "cicd.page", label: "CI/CD page (was cicdPageTrial)" },
+  { feature: "cicd.canvas", label: "CI/CD on canvas (was cicdCanvasTrial)" },
+  { feature: "cicd.pipeline", label: "CI/CD pipeline (was cicdPipelineTrial)" },
+  { feature: "git_sync", label: "GitHub sync (was gitSyncEnabled)" },
+];
+
+function EntitlementsCard({ customer, entitlements, onChange }: { customer: Customer; entitlements: Entitlement[]; onChange: () => void }) {
+  const features = [...FEATURES, ...MAPPED_FEATURES.map((f) => f.feature)];
+  const initial = Object.fromEntries(features.map((f) => [f, entitlements.find((e) => e.feature === f)?.enabled ?? false]));
+  const [values, setValues] = useState<Record<string, boolean>>(initial);
+  const [busy, setBusy] = useState(false);
+  const label = (f: string) => MAPPED_FEATURES.find((m) => m.feature === f)?.label ?? f;
+
+  async function save() {
+    setBusy(true);
+    try {
+      await controlRequest(`/api/control/workspaces/${customer.id}/entitlements`, {
+        method: "POST",
+        body: { entitlements: Object.fromEntries(Object.entries(values).map(([k, v]) => [k, { enabled: v }])) },
+      });
+      toast.success("Entitlements saved");
+      onChange();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not save entitlements");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="aihub-card">
+      <h3>Entitlements for {customer.name}</h3>
+      <div className="hint">Licensed features of this workspace. Saving asks for your password and authentication code.</div>
+      <div className="aihub-grid">
+        {features.map((f) => (
+          <label key={f} className="aihub-check">
+            <input type="checkbox" checked={Boolean(values[f])} onChange={(e) => setValues({ ...values, [f]: e.target.checked })} />
+            {label(f)}
+          </label>
+        ))}
+      </div>
+      <button className="aihub-btn primary mt-3" type="button" disabled={busy} onClick={() => void save()}>Save entitlements</button>
+    </div>
+  );
+}
+
+type Mapping = { setting: string; home: "feature_flag" | "entitlement" | "workspace_setting"; name: string; changedIn: string };
+
+function SettingsMappingCard({ productDomain }: { productDomain: string }) {
+  const [mapping, setMapping] = useState<Mapping[]>([]);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      controlRequest<{ mapping: Mapping[] }>("/api/control/settings-mapping").then((r) => setMapping(r.mapping)).catch(() => undefined);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+  const home = (h: Mapping["home"]) => (h === "feature_flag" ? "Platform feature flag" : h === "entitlement" ? "Per-workspace entitlement" : "Workspace-owner setting");
+  if (!mapping.length) return null;
+  return (
+    <div className="aihub-card">
+      <h3>Settings from the old operations dashboard</h3>
+      <div className="hint">New workspaces are available at &lt;slug&gt;.{productDomain || "&lt;product domain&gt;"}.</div>
+      <div className="aihub-table-wrap">
+        <table className="aihub-table">
+          <thead><tr><th>Old setting</th><th>Now</th><th>Name</th><th>Changed in</th></tr></thead>
+          <tbody>
+            {mapping.map((m) => (
+              <tr key={m.setting}><td>{m.setting}</td><td>{home(m.home)}</td><td>{m.name}</td><td>{m.changedIn}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+export default function Customers({ productDomain = "" }: { productDomain?: string }) {
   const [data, setData] = useState<{ customers: Customer[]; summary: Summary } | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const [detail, setDetail] = useState<{ deletionRequest: { requested_by: string } | null } | null>(null);
+  const [detail, setDetail] = useState<{ deletionRequest: { requested_by: string } | null; entitlements: Entitlement[] } | null>(null);
   const [creating, setCreating] = useState(false);
   const [roles, setRoles] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -387,7 +466,7 @@ export default function Customers() {
   useEffect(() => {
     if (!selected) return;
     const timer = setTimeout(() => {
-      controlRequest<{ deletionRequest: { requested_by: string } | null }>(`/api/control/workspaces/${selected}`)
+      controlRequest<{ deletionRequest: { requested_by: string } | null; entitlements: Entitlement[] }>(`/api/control/workspaces/${selected}`)
         .then(setDetail)
         .catch(() => setDetail(null));
     }, 0);
@@ -413,7 +492,7 @@ export default function Customers() {
           <button className="aihub-btn primary" type="button" onClick={() => setCreating(true)}>Create workspace</button>
         )}
       </div>
-      {creating && <CreateWorkspaceWizard onCreated={() => void load()} onClose={() => setCreating(false)} />}
+      {creating && <CreateWorkspaceWizard productDomain={productDomain} onCreated={() => void load()} onClose={() => setCreating(false)} />}
       <div className="aihub-card">
         <h3>Customers</h3>
         <div className="hint">Usage figures appear only for workspaces that share usage data.</div>
@@ -462,6 +541,10 @@ export default function Customers() {
       {current && (
         <LifecycleCard key={current.id + current.status + String(current.deleteAfter)} customer={current} roles={roles} onChange={() => void load()} deletionRequest={detail?.deletionRequest ?? null} />
       )}
+      {current && (roles.includes("super_admin") || roles.includes("finance") || roles.includes("sales")) && (
+        <EntitlementsCard key={`ent-${current.id}-${JSON.stringify(detail?.entitlements ?? [])}`} customer={current} entitlements={detail?.entitlements ?? []} onChange={() => { void load(); setSelected(current.id); }} />
+      )}
+      <SettingsMappingCard productDomain={productDomain} />
     </>
   );
 }
