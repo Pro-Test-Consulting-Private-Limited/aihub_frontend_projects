@@ -10,7 +10,7 @@ async function authorizeProjectChange(req: Request, id: string): Promise<NextRes
   const { rows } = await pool.query(`SELECT owner_oid FROM projects WHERE id = $1`, [id]);
   if (rows.length === 0) return NextResponse.json({ error: "Project not found" }, { status: 404 });
 
-  if (!canManageProject(user, rows[0].owner_oid)) {
+  if (!canManageProject(user, rows[0].owner_oid, undefined, id)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
   return null;
