@@ -75,7 +75,8 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
         setProjects([BYPASS_PROJECT]);
         return;
       }
-      const res = await fetch("/api/projects");
+      const token = await getIdToken();
+      const res = await fetch("/api/projects", { headers: token ? { Authorization: `Bearer ${token}` } : {} });
       if (!res.ok) throw new Error(`Failed to load projects (${res.status})`);
       setProjects(await res.json());
     } catch (err) {
@@ -83,7 +84,7 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [getIdToken]);
 
   useEffect(() => { refresh(); }, [refresh]);
 

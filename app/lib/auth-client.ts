@@ -8,6 +8,9 @@ import {
   type IPublicClientApplication,
 } from "@azure/msal-browser";
 import { graphTeamsRequest, loginRequest } from "@/app/lib/msal";
+import { exchangeEntraToken, getPlatformToken } from "@/app/lib/platform-session";
+
+let exchangeFailedAt = 0;
 
 function readJwtExp(token: string): number | null {
   try {
@@ -18,8 +21,34 @@ function readJwtExp(token: string): number | null {
   }
 }
 
-/** Acquire a non-expired Entra ID token (force refresh if cached id token is stale). */
+/**
+ * Token for API calls. The platform session token is preferred; a Microsoft ID token is
+ * exchanged for one. The ID token itself is returned only when the exchange is unavailable,
+ * which services accept during cutover with AUTH_LEGACY=1.
+ */
 export async function getFreshIdToken(
+  instance: IPublicClientApplication,
+  accounts: AccountInfo[],
+  forceRefresh = false,
+) {
+  const platform = await getPlatformToken();
+  if (platform) return platform;
+  const idToken = await getMicrosoftIdToken(instance, accounts, forceRefresh);
+  if (!idToken) return null;
+  if (Date.now() - exchangeFailedAt > 60_000) {
+    try {
+      const exchanged = await exchangeEntraToken(idToken);
+      if (exchanged) return exchanged;
+    } catch {
+      /* platform-api unavailable */
+    }
+    exchangeFailedAt = Date.now();
+  }
+  return idToken;
+}
+
+/** Acquire a non-expired Entra ID token (force refresh if cached id token is stale). */
+async function getMicrosoftIdToken(
   instance: IPublicClientApplication,
   accounts: AccountInfo[],
   forceRefresh = false,
