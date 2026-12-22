@@ -3,6 +3,7 @@ import { jwtVerify, createRemoteJWKSet, decodeProtectedHeader, type JWTVerifyGet
 import { runtimeValue } from "@/app/lib/runtime-config";
 import { rawPool } from "@/app/lib/db";
 import { resolveHostWorkspace, workspaceForHost, currentWorkspaceId } from "@/app/lib/workspace-context";
+import { platformLookupPool } from "@/app/lib/platform-db";
 
 const TENANT_ID = String(runtimeValue("entraTenantId") ?? "");
 const CLIENT_ID = String(runtimeValue("entraClientId") ?? "");
@@ -94,7 +95,8 @@ export async function verifyPlatformUser(req: Request, token: string): Promise<V
     const workspaceId = await workspaceOfRequest(req);
     if (!workspaceId || payload.wid !== workspaceId) return null;
 
-    const session = await rawPool.query(
+    const platform = platformLookupPool(rawPool);
+    const session = await platform.query(
       `select s.id from platform.auth_sessions s
          join platform.memberships m on m.workspace_id = s.workspace_id and m.user_id = s.user_id and m.status = 'active'
         where s.id = $1 and s.user_id = $2 and s.workspace_id = $3 and s.revoked_at is null and s.expires_at > now()`,
@@ -102,11 +104,11 @@ export async function verifyPlatformUser(req: Request, token: string): Promise<V
     );
     if (!session.rows.length) return null;
 
-    const profile = await rawPool.query(
+    const profile = await platform.query(
       "select legacy_user_id, display_name, primary_email from platform.users_global where id = $1",
       [payload.sub],
     );
-    const identities = await rawPool.query(
+    const identities = await platform.query(
       "select subject from platform.workspace_identities where workspace_id = $1 and user_id = $2",
       [payload.wid, payload.sub],
     );
@@ -114,7 +116,7 @@ export async function verifyPlatformUser(req: Request, token: string): Promise<V
     const cacheKey = `${payload.wid}:${payload.sub}:${rpv}`;
     let grants = grantCache.get(cacheKey);
     if (!grants || grants.expires < Date.now()) {
-      const rows = await rawPool.query(
+      const rows = await platform.query(
         `select rp.permission, a.scope, a.project_id
            from platform.role_assignments a
            join platform.role_permissions rp on rp.role_id = a.role_id

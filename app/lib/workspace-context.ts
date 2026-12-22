@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { Pool, PoolClient } from "pg";
+import { platformLookupPool } from "./platform-db";
 
 export const DEFAULT_WORKSPACE_ID = "00000000-0000-4000-8000-000000000001";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -64,7 +65,7 @@ export async function resolveHostWorkspace(pool: Pool, hostHeader: string | unde
   if (cached && cached.expires > Date.now()) return cached.value;
   let value: ResolvedWorkspace | null = null;
   try {
-    const { rows } = await pool.query(
+    const { rows } = await platformLookupPool(pool).query(
       `select w.id, w.slug, w.name, w.status
          from platform.workspace_domains d
          join platform.workspaces w on w.id = d.workspace_id
@@ -130,7 +131,7 @@ export async function workspaceNameForRequest(req: Request): Promise<string | nu
     if (resolved) return resolved.name;
     const id = workspaceForHost(resolved, host);
     if (!id) return null;
-    const { rows } = await rawPool.query("select name from platform.workspaces where id = $1", [id]);
+    const { rows } = await platformLookupPool(rawPool).query("select name from platform.workspaces where id = $1", [id]);
     return rows[0]?.name ? String(rows[0].name) : id === DEFAULT_WORKSPACE_ID ? "Pro-Test" : null;
   } catch {
     return null;

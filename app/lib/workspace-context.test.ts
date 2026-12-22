@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Pool } from "pg";
 import { runtimeConfigFromEnv, serializeRuntimeConfig } from "./runtime-config";
 import {
@@ -36,6 +36,10 @@ function fakePool(domainRows: Record<string, unknown>[] = []) {
 afterEach(() => {
   clearHostCache();
   vi.unstubAllEnvs();
+});
+
+beforeEach(() => {
+  vi.stubEnv("PLATFORM_DATABASE_URL", "");
 });
 
 describe("frontend workspace context", () => {

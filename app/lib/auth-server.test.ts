@@ -38,6 +38,7 @@ beforeEach(async () => {
   stranger = await generateKeyPair("EdDSA", { crv: "Ed25519", extractable: true });
   setPlatformKeysForTests(createLocalJWKSet({ keys: [{ ...(await exportJWK(pair.publicKey)), alg: "EdDSA" }] }));
   delete process.env.AUTH_LEGACY;
+  vi.stubEnv("PLATFORM_DATABASE_URL", "");
   query.mockReset();
   query.mockImplementation(async (sql: string) => {
     const text = String(sql);
@@ -60,6 +61,7 @@ beforeEach(async () => {
 afterEach(() => {
   setPlatformKeysForTests(null);
   delete process.env.AUTH_LEGACY;
+  vi.unstubAllEnvs();
 });
 
 describe("platform token verification in the frontend", () => {
