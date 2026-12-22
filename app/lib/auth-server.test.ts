@@ -86,6 +86,14 @@ describe("platform token verification in the frontend", () => {
     expect(await verifyRequestUser(new Request("http://localhost/api/projects"))).toBeNull();
   });
 
+  it("accepts platform tokens while AUTH_LEGACY=1 keeps Microsoft tokens during cutover", async () => {
+    process.env.AUTH_LEGACY = "1";
+    const user = await verifyRequestUser(request(await platformToken()));
+    expect(user?.platformAuth).toBe(true);
+    expect(user?.workspaceId).toBe(DEFAULT_WORKSPACE_ID);
+    expect(await verifyRequestUser(request(await platformToken(WS_B)))).toBeNull();
+  });
+
   it("uses legacy Entra verification only with AUTH_LEGACY=1", () => {
     expect(legacyAuthEnabled({})).toBe(false);
     expect(legacyAuthEnabled({ AUTH_LEGACY: "1" })).toBe(true);

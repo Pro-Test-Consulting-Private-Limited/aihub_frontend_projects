@@ -1,4 +1,4 @@
-import { jwtVerify, createRemoteJWKSet, type JWTVerifyGetKey } from "jose";
+import { jwtVerify, createRemoteJWKSet, decodeProtectedHeader, type JWTVerifyGetKey } from "jose";
 
 import { runtimeValue } from "@/app/lib/runtime-config";
 import { rawPool } from "@/app/lib/db";
@@ -174,6 +174,17 @@ export async function verifyRequestUser(req: Request): Promise<VerifiedUser | nu
   const authHeader = req.headers.get("authorization");
   if (!authHeader?.startsWith("Bearer ")) return null;
   const token = authHeader.slice("Bearer ".length);
-  if (legacyAuthEnabled()) return verifyLegacyEntraUser(token);
+  // Platform session tokens are always verified as platform tokens. During cutover, AUTH_LEGACY=1
+  // also accepts Microsoft ID tokens, which use RS256.
+  if (legacyAuthEnabled() && !isPlatformToken(token)) return verifyLegacyEntraUser(token);
   return verifyPlatformUser(req, token);
+}
+
+/** Platform session tokens are signed with EdDSA; Microsoft ID tokens use RS256. */
+export function isPlatformToken(token: string): boolean {
+  try {
+    return decodeProtectedHeader(token).alg === "EdDSA";
+  } catch {
+    return false;
+  }
 }
