@@ -1,4 +1,4 @@
-import { applyWorkspaceScoping, pool, rawPool } from "@/app/lib/db";
+import { applyWorkspaceScoping, migrationPool, pool } from "@/app/lib/db";
 import type { VerifiedUser } from "@/app/lib/auth-server";
 
 export type IntegrationProvider = "jira" | "github" | "swagger" | "teams" | "figma";
@@ -15,7 +15,7 @@ let ensured = false;
 
 export async function ensureIntegrationsTable() {
   if (ensured) return;
-  await rawPool.query(`
+  await migrationPool.query(`
     CREATE TABLE IF NOT EXISTS user_integrations (
       workspace_id UUID NOT NULL DEFAULT nullif(current_setting('app.workspace_id', true), '')::uuid,
       id SERIAL PRIMARY KEY,
