@@ -7,6 +7,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint app --max-warnings 0",
+    "lint:ratchet": "node scripts/lint-ratchet.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:auth-bypass-prod": "node scripts/assert-no-auth-bypass-in-prod.mjs"

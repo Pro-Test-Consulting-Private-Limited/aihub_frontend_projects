@@ -1,0 +1,22 @@
+{
+  "commit": "d84bdcf",
+  "total": 163,
+  "errors": 119,
+  "warnings": 44,
+  "rules": {
+    "react-hooks/set-state-in-effect": 67,
+    "@typescript-eslint/no-unused-vars": 23,
+    "react-hooks/refs": 18,
+    "react-hooks/exhaustive-deps": 14,
+    "react-hooks/preserve-manual-memoization": 13,
+    "@typescript-eslint/no-explicit-any": 8,
+    "prefer-const": 6,
+    "react-hooks/purity": 4,
+    "(fatal)": 3,
+    "@next/next/no-img-element": 3,
+    "react/no-children-prop": 1,
+    "react-hooks/immutability": 1,
+    "@next/next/no-location-assign-relative-destination": 1,
+    "react-hooks/error-boundaries": 1
+  }
+}
