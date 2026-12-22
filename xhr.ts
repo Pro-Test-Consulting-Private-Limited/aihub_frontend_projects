@@ -1,5 +1,5 @@
 ﻿import axios from "axios";
-import { loginRequest, msalInstance } from "./app/lib/msal";
+import { msalInstance } from "./app/lib/msal";
 import { getFreshIdToken } from "./app/lib/auth-client";
 
 const api = axios.create();
@@ -19,30 +19,15 @@ api.interceptors.response.use(
   },
 );
 
-async function getAccessToken() {
-  const account =
-    msalInstance.getActiveAccount() ?? msalInstance.getAllAccounts()[0];
-
-  if (!account) return null;
-
-  const response = await msalInstance.acquireTokenSilent({
-    ...loginRequest,
-    account,
-  });
-
-  return response.accessToken;
-}
-
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export default async function request(httpOptions: any) {
   const skipAuth = httpOptions.skipAuth === true;
-  const sendIdToken = httpOptions.idToken === true;
   delete httpOptions.skipAuth;
   delete httpOptions.idToken;
 
-  const token = skipAuth ? null : await getAccessToken();
-  // Services that verify the user (e.g. the Playwright recorder) take the Entra ID token, whose audience is our app.
-  const idToken = sendIdToken ? await getFreshIdToken(msalInstance, msalInstance.getAllAccounts()) : null;
+  // The AI Hub backend verifies the Entra ID token, whose audience is our app.
+  // Every authenticated call sends it. skipAuth leaves the request without a token.
+  const idToken = skipAuth ? null : await getFreshIdToken(msalInstance, msalInstance.getAllAccounts());
   const isFormData =
     typeof FormData !== "undefined" && httpOptions.data instanceof FormData;
 
