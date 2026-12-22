@@ -50,3 +50,6 @@ coverage/
 .env.sit-ui-test.local
 .env.local
 
+
+# forbidden-name list used by scripts/check-forbidden-names (local only)
+.forbidden-names

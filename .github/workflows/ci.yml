@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [multitenancy]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Forbidden names
+        env:
+          FORBIDDEN_NAMES: ${{ secrets.FORBIDDEN_NAMES }}
+        run: |
+          if [ ! -f .forbidden-names ]; then
+            if [ -z "$FORBIDDEN_NAMES" ]; then
+              echo ".forbidden-names is missing and the FORBIDDEN_NAMES repository secret is not set."
+              exit 1
+            fi
+            printf '%s\n' "$FORBIDDEN_NAMES" > .forbidden-names
+          fi
+          bash scripts/check-forbidden-names.sh
+      - name: Secret scan
+        run: bash scripts/precommit-scan.sh --all
+      - name: Lint ratchet
+        run: npm run lint:ratchet
+      - name: Tests
+        run: npm test
+      - name: Build
+        run: npm run build
