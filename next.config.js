@@ -65,6 +65,18 @@ const nextConfig = {
         destination: "/pages/settings",
       },
       {
+        source: "/settings/:path*",
+        destination: "/pages/settings/:path*",
+      },
+      {
+        source: "/setup",
+        destination: "/pages/setup",
+      },
+      {
+        source: "/help",
+        destination: "/pages/help",
+      },
+      {
         source: "/customer-support",
         destination: "/pages/customer-support",
       },

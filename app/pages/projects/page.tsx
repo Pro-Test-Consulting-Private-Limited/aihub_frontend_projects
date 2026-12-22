@@ -6,6 +6,7 @@ import Breadcrumbs from "@/app/components/breadcrumbs";
 import { ProjectBreadcrumbs } from "@/app/constants/projects";
 import AuthGuard from "@/app/lib/authguard";
 import { ProjectFeatureFlags } from "@/app/components/app-atlas/project-feature-flags";
+import { getRuntimeConfig } from "@/app/lib/runtime-config";
 
 const STEPS = [
   { label: "Basic Info", key: "basic" },
@@ -49,7 +50,7 @@ export default function Projects() {
   const [description, setDescription] = useState("");
   const [selectedDomain, setSelectedDomain] = useState("Testing");
   const [selectedDept, setSelectedDept] = useState("Information Technology");
-  const [workspace, setWorkspace] = useState("Pro Test");
+  const workspaceName = getRuntimeConfig().workspace?.name || "";
   const [appUrl, setAppUrl] = useState("");
   const [authRequired, setAuthRequired] = useState(true);
   const [authType, setAuthType] = useState("Username & Password");
@@ -60,7 +61,6 @@ export default function Projects() {
     setDescription("");
     setSelectedDomain("Testing");
     setSelectedDept("Information Technology");
-    setWorkspace("Pro Test");
     setAppUrl("");
     setAuthRequired(true);
     setAuthType("Username & Password");
@@ -75,7 +75,6 @@ export default function Projects() {
 
   const [editName, setEditName] = useState("");
   const [editDescription, setEditDescription] = useState("");
-  const [editWorkspace, setEditWorkspace] = useState("");
   const [editDept, setEditDept] = useState("");
   const [editAppUrl, setEditAppUrl] = useState("");
   const [editAuthRequired, setEditAuthRequired] = useState(true);
@@ -85,7 +84,6 @@ export default function Projects() {
     if (selectedProject) {
       setEditName(selectedProject.name);
       setEditDescription(selectedProject.description);
-      setEditWorkspace(selectedProject.workspace);
       setEditDept(selectedProject.department);
       setEditAppUrl(selectedProject.applicationUrl);
       setEditAuthRequired(selectedProject.authRequired);
@@ -102,7 +100,6 @@ export default function Projects() {
       await updateProject(selectedProjectId, {
         name: editName,
         description: editDescription,
-        workspace: editWorkspace,
         department: editDept,
       });
       setEditingBasic(false);
@@ -146,7 +143,7 @@ export default function Projects() {
         description,
         domain: selectedDomain,
         department: selectedDept,
-        workspace,
+        workspace: workspaceName,
         dateOfCreation: todayFormatted(),
         applicationUrl: appUrl,
         authRequired,
@@ -307,9 +304,9 @@ export default function Projects() {
         `}</style>
 
         <div className="aihub-root">
-          <div className="aihub-main">
+          <div className="aihub-main" data-tour="app-atlas">
             <div className="aihub-crumb">
-              Home &nbsp;&gt;&nbsp; Pro Test &nbsp;&gt;&nbsp; Projects &nbsp;&gt;&nbsp; <b>{pageTitle}</b>
+              Home &nbsp;&gt;&nbsp; {workspaceName} &nbsp;&gt;&nbsp; Projects &nbsp;&gt;&nbsp; <b>{pageTitle}</b>
             </div>
 
             <div className="aihub-topbar">
@@ -598,7 +595,7 @@ export default function Projects() {
                     <>
                       <div className="aihub-view-row">
                         <div className="k">Workspace</div>
-                        <div className="v">{selectedProject.workspace}</div>
+                        <div className="v">{workspaceName || selectedProject.workspace}</div>
                       </div>
                       <div className="aihub-view-row">
                         <div className="k">Owner</div>
@@ -629,7 +626,7 @@ export default function Projects() {
                     <>
                       <div className="aihub-field">
                         <label>Workspace</label>
-                        <input type="text" value={editWorkspace} onChange={(e) => setEditWorkspace(e.target.value)} />
+                        <div className="aihub-helper">{workspaceName || selectedProject.workspace}</div>
                         <div className="aihub-helper">Date of Creation: {selectedProject.dateOfCreation} (fixed, not editable)</div>
                       </div>
                       <div className="aihub-field">

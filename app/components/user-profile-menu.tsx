@@ -2,8 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useMsal } from "@azure/msal-react";
+import { useRouter } from "next/navigation";
 import type { AccountInfo } from "@azure/msal-browser";
 import { fetchGraphProfilePhotoUrl } from "@/app/lib/auth-client";
+import { startGuidedTour } from "@/app/components/workspace/onboarding";
+import { getPlatformToken, hasPlatformSession, platformLogout, platformRequest } from "@/app/lib/platform-session";
+import { getRuntimeConfig } from "@/app/lib/runtime-config";
 
 /** Human name only — never raw UPN / @microsoft / onmicrosoft strings in chrome. */
 function friendlyDisplayName(user: AccountInfo | undefined): string {
@@ -36,12 +40,21 @@ function initialsOf(name: string) {
  */
 export function UserProfileMenu({ size = 40 }: { size?: number }) {
   const { instance, accounts } = useMsal();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
   const photoUrlRef = useRef<string | null>(null);
   const user = instance.getActiveAccount() || accounts[0];
-  const displayName = friendlyDisplayName(user);
+  const [platformName, setPlatformName] = useState("");
+  useEffect(() => {
+    if (user || !hasPlatformSession()) return;
+    void getPlatformToken()
+      .then((token) => (token ? platformRequest<{ name?: string; email?: string }>("/auth/me") : null))
+      .then((me) => setPlatformName(me?.name || me?.email?.split("@")[0] || ""))
+      .catch(() => undefined);
+  }, [user]);
+  const displayName = user ? friendlyDisplayName(user) : platformName || getRuntimeConfig().workspace?.name || friendlyDisplayName(user);
   const letters = initialsOf(displayName) || "?";
 
   useEffect(() => {
@@ -125,7 +138,32 @@ export function UserProfileMenu({ size = 40 }: { size?: number }) {
           <button
             type="button"
             className="block w-full px-[17px] py-[8px] text-left text-[15px] font-[500] text-black hover:bg-[#E5E7EB] dark:text-[#ededed] dark:hover:bg-[#2a2a2a]"
-            onClick={() => void instance.logoutRedirect()}
+            onClick={() => {
+              setOpen(false);
+              startGuidedTour();
+            }}
+          >
+            Replay guided tour
+          </button>
+          <button
+            type="button"
+            className="block w-full px-[17px] py-[8px] text-left text-[15px] font-[500] text-black hover:bg-[#E5E7EB] dark:text-[#ededed] dark:hover:bg-[#2a2a2a]"
+            onClick={() => {
+              setOpen(false);
+              router.push("/help");
+            }}
+          >
+            Help
+          </button>
+          <button
+            type="button"
+            className="block w-full px-[17px] py-[8px] text-left text-[15px] font-[500] text-black hover:bg-[#E5E7EB] dark:text-[#ededed] dark:hover:bg-[#2a2a2a]"
+            onClick={() =>
+              void platformLogout().then(() => {
+                if (accounts.length) return instance.logoutRedirect();
+                router.push("/login");
+              })
+            }
           >
             Logout
           </button>

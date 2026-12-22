@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useIsAuthenticated, useMsal } from "@azure/msal-react";
 import { InteractionStatus } from "@azure/msal-browser";
 import { isLocalAuthBypassEnabled } from "@/app/lib/auth-bypass";
+import { getPlatformToken, hasPlatformSession } from "@/app/lib/platform-session";
 
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -16,10 +17,13 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     async function checkAuth() {
-      if (!bypass && !isAuthenticated) router.replace("/");
+      if (!bypass && !isAuthenticated) {
+        const platformToken = hasPlatformSession() ? await getPlatformToken() : null;
+        if (!platformToken) router.replace("/login");
+      }
       setLoading(false);
     }
-    if (bypass || inProgress === InteractionStatus.None) checkAuth();
+    if (bypass || inProgress === InteractionStatus.None) void checkAuth();
   }, [isAuthenticated, router, inProgress, bypass]);
 
   if (loading)

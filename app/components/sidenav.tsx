@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import LightImage from "../../public/icons/navbar/light.png";
 import DarkImage from "../../public/icons/navbar/dark.png";
+import { brandingAssetUrl, useBranding } from "../lib/branding";
 
 interface SideNavProps {
   collapsed: boolean;
@@ -28,6 +29,10 @@ export default function SideNav({ collapsed, transition, lockOverflow = false, o
   }, []);
 
   const activeTheme = mounted ? theme : "light";
+  const branding = useBranding();
+  const brandLogo = brandingAssetUrl(
+    activeTheme === "dark" ? branding.logoDarkUrl || branding.logoLightUrl : branding.logoLightUrl || branding.logoDarkUrl,
+  );
   const wideOnly = collapsed ? "hidden" : "hidden md:block";
 
   const themeButtonClass = (value: string) =>
@@ -47,22 +52,29 @@ export default function SideNav({ collapsed, transition, lockOverflow = false, o
           className="h-[100px] flex items-center justify-center mb-4 cursor-pointer"
           onClick={() => route.push("/home")}
         >
-          <Image
-            src={Logo}
-            alt="logo"
-            height={50}
-            width={180}
-            priority
-            className={`${wideOnly} h-[50px] w-auto`}
-          />
-          <Image
-            src={LogoMobile}
-            alt="logo"
-            height={50}
-            width={50}
-            priority
-            className={`${collapsed ? "block" : "block md:hidden"} h-[50px] w-auto`}
-          />
+          {brandLogo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={brandLogo} alt={branding.productName} className="h-[50px] w-auto max-w-full object-contain" />
+          ) : (
+            <>
+              <Image
+                src={Logo}
+                alt="logo"
+                height={50}
+                width={180}
+                priority
+                className={`${wideOnly} h-[50px] w-auto`}
+              />
+              <Image
+                src={LogoMobile}
+                alt="logo"
+                height={50}
+                width={50}
+                priority
+                className={`${collapsed ? "block" : "block md:hidden"} h-[50px] w-auto`}
+              />
+            </>
+          )}
         </div>
         <div className="flex grow flex-col">
           <div className={`text-[16px] text-[#1F1F1F] dark:text-[#ededed] mb-[15px] pl-[15px] font-[500] ${wideOnly}`}>

@@ -6,6 +6,7 @@ import type { SitSheetRow, SitWorkbook } from "@/app/interfaces/appatlas";
 import { sanitizeUserText } from "@/app/lib/sit-sanitize-text";
 import { normalizeBulletText } from "@/app/components/app-atlas/sit-v2/sit-v2-bullets";
 import { getCaseProvenance } from "@/app/lib/sit-case-provenance";
+import { getRuntimeConfig } from "@/app/lib/runtime-config";
 
 export type ExportScope = "view" | "selected" | "all";
 
@@ -279,7 +280,8 @@ export async function buildXlsxBlob(
   const trace = traceabilityForExport(workbook, cases, opts.acByTicket);
 
   const wb = new ExcelJS.Workbook();
-  wb.creator = "AppAtlas SIT";
+  wb.creator = `${getRuntimeConfig().productName || "AI Accelerators"} SIT`;
+  wb.title = getRuntimeConfig().productName || "AI Accelerators";
   const tc = wb.addWorksheet("Test Cases", {
     views: [{ state: "frozen", ySplit: 1 }],
   });

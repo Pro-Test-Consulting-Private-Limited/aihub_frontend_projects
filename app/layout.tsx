@@ -8,7 +8,7 @@ import ThemeProvider from "./lib/theme-provider";
 import { runtimeConfigFromEnv, serializeRuntimeConfig } from "./lib/runtime-config";
 import { rawPool } from "./lib/db";
 import { resolveHostWorkspace } from "./lib/workspace-context";
-
+import WorkspaceBranding from "./components/workspace-branding";
 export const dynamic = "force-dynamic";
 
 async function workspaceForRequest() {
@@ -20,19 +20,31 @@ async function workspaceForRequest() {
   }
 }
 
+async function productNameFor(workspaceId: string | undefined): Promise<string> {
+  if (!workspaceId) return "AI Accelerators";
+  try {
+    const { rows } = await rawPool.query("select product_name from platform.workspace_branding where workspace_id = $1", [workspaceId]);
+    return String(rows[0]?.product_name || "AI Accelerators");
+  } catch {
+    return "AI Accelerators";
+  }
+}
+
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   const workspace = await workspaceForRequest();
+  const productName = await productNameFor(workspace?.id);
   const config = {
     ...runtimeConfigFromEnv(),
     workspace: workspace ? { id: workspace.id, slug: workspace.slug, name: workspace.name } : null,
+    productName,
   };
   return (
     <html lang="en" suppressHydrationWarning>
-      <title>AI Accelerators - ProTest</title>
+      <title>{productName}</title>
       <head>
         {/* Runtime configuration from /config.json values, available before application scripts run. */}
         <script
@@ -46,6 +58,7 @@ export default async function RootLayout({
       >
         <AuthProvider>
           <ThemeProvider>
+            <WorkspaceBranding />
             <ToastProvider />
             {children}
           </ThemeProvider>

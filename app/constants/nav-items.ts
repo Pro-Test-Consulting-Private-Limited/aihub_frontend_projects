@@ -132,4 +132,11 @@ export const SettingsNav: NavBarItem[] = [
     icon: CustomerSupportIcon,
     items: [],
   },
+  {
+    name: "Help",
+    value: "help",
+    href: "/help",
+    icon: ResourcesIcon,
+    items: [],
+  },
 ];

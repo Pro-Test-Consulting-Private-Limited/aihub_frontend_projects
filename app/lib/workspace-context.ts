@@ -121,6 +121,22 @@ export async function requestWorkspaceId(pool: Pool): Promise<string | undefined
   return workspaceForHost(resolved, host) ?? undefined;
 }
 
+/** Name of the workspace selected by the request host. */
+export async function workspaceNameForRequest(req: Request): Promise<string | null> {
+  const { rawPool } = await import("./db");
+  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
+  try {
+    const resolved = await resolveHostWorkspace(rawPool, host);
+    if (resolved) return resolved.name;
+    const id = workspaceForHost(resolved, host);
+    if (!id) return null;
+    const { rows } = await rawPool.query("select name from platform.workspaces where id = $1", [id]);
+    return rows[0]?.name ? String(rows[0].name) : id === DEFAULT_WORKSPACE_ID ? "Pro-Test" : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Pool-like interface. Every query runs in a transaction whose app.workspace_id is the
  * workspace of the request host, so row level security limits it to that workspace.

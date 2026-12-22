@@ -25,6 +25,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
   delete updates.owner; // owner is never accepted from the client  -  set once at creation only
   delete updates.owner_oid;
   delete updates.ownerOid;
+  delete updates.workspace; // the workspace belongs to the request host and cannot be changed
 
   const columnMap: Record<string, string> = {
     name: "name", description: "description", workspace: "workspace",

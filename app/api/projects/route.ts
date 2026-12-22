@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { pool } from "@/app/lib/db";
 import { verifyRequestUser } from "@/app/lib/auth-server";
+import { workspaceNameForRequest } from "@/app/lib/workspace-context";
 
 export async function GET(req: Request) {
   const user = await verifyRequestUser(req);
@@ -24,7 +25,9 @@ export async function POST(req: Request) {
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = await req.json();
-  const { name, description, domain, department, workspace, applicationUrl, authRequired, authType, product, status } = body;
+  const { name, description, domain, department, applicationUrl, authRequired, authType, product, status } = body;
+  // The workspace is chosen by the server from the request host.
+  const workspace = (await workspaceNameForRequest(req)) ?? "";
 
   const { rows } = await pool.query(
     `INSERT INTO projects

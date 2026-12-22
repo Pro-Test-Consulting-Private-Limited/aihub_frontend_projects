@@ -62,6 +62,7 @@ const NavLinks = ({ list, collapsed = false, onExpand }: NavProps) => {
         return (
           <div
             key={link.name}
+            data-tour={link.value === "projects" ? "projects" : link.value === "metrics" ? "metrics" : link.value === "" ? "sit" : undefined}
             title={collapsed ? link.name : undefined}
             onClick={() => {
               if (link.items.length === 0) {

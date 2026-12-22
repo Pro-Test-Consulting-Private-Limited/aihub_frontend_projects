@@ -2,12 +2,6 @@ import ActiveProjectsIcon from "../../public/icons/home/active-projects.png";
 import CompletedProjectsIcon from "../../public/icons/home/completed-projects.png";
 import PendingProjectsIcon from "../../public/icons/home/pending-projects.png";
 
-export const WORKPLACES = [
-  { label: "Pro Test", value: "Pro Test" },
-  { label: "Company 1", value: "Company 1" },
-  { label: "Company 2", value: "Company 2" },
-];
-
 export const DOMAIN = [
   { label: "Information Technology", value: "Information Technology" },
   { label: "Operations", value: "Operations" },

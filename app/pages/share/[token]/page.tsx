@@ -8,6 +8,7 @@ import { ReplayPlayer } from "@/app/components/app-atlas/replay-player";
 
 type SharePayload = {
   expiresAt: number;
+  branding?: { productName: string; primaryColor: string; accentColor: string; logoUrl: string | null; poweredBy: boolean };
   canvas: Pick<
     Canvas,
     "id" | "name" | "description" | "nodes" | "edges" | "replay" | "timeline" | "host" | "startUrl"
@@ -85,7 +86,14 @@ export default function ShareReplayPage() {
   return (
     <div className="min-h-screen bg-[#F7F7F8] dark:bg-[#0b0b0b]" data-testid="phase-c-share-page">
       <header className="border-b border-[#E5E7EB] bg-white px-5 py-3 dark:border-[#2a2a2a] dark:bg-[#141414]">
-        <div className="text-[11px] uppercase tracking-wide text-[#7E7E7E]">Read-only share</div>
+        <div className="flex items-center gap-2 text-[11px] uppercase tracking-wide text-[#7E7E7E]">
+          {data.branding?.logoUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={`/platform${data.branding.logoUrl}`} alt="" className="h-[20px] w-auto" />
+          )}
+          <span style={{ color: data.branding?.primaryColor }}>{data.branding?.productName}</span>
+          <span>Read-only share</span>
+        </div>
         <div className="text-[18px] font-semibold text-[#1F1F1F] dark:text-[#ededed]">{canvas.name}</div>
         <div className="text-[12px] text-[#6B7280]">
           {canvas.host} · expires {expiresLabel}
@@ -99,6 +107,7 @@ export default function ShareReplayPage() {
             type="button"
             onClick={() => setReplayOpen(true)}
             className="rounded-[8px] bg-[#8664F2] px-3 py-1.5 text-[12px] font-medium text-white"
+            style={data.branding?.primaryColor ? { background: data.branding.primaryColor } : undefined}
           >
             Open replay
           </button>
@@ -124,6 +133,8 @@ export default function ShareReplayPage() {
           ))}
         </div>
       </main>
+
+      {data.branding?.poweredBy && <footer className="pb-5 text-center text-[11px] text-[#9CA3AF]">Powered by Pro-Test</footer>}
 
       {replayOpen && <ReplayPlayer canvas={canvasFull} onClose={() => setReplayOpen(false)} />}
     </div>

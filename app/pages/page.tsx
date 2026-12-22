@@ -22,8 +22,9 @@ import {
   HOME_PROJECT_STATS,
   LASTOPTIONS,
   PERIODOPTIONS,
-  WORKPLACES,
 } from "../constants/options";
+import { getRuntimeConfig } from "../lib/runtime-config";
+import { GettingStarted } from "../components/workspace/onboarding";
 import {
   getServerStatus,
   getBusinessMetrics,
@@ -61,9 +62,8 @@ export default function Home() {
   const [active, setActive] = useState("inference_endpoints");
   const [activeWorkplaceTab, setActiveWorkplaceTab] = useState("ai-hub");
   const [user, setUser] = useState<any>({});
-  const [workplace, setWorkplace] = useState<DropdownItem | null>(
-    WORKPLACES[0],
-  );
+  const workspaceName = getRuntimeConfig().workspace?.name || "";
+  const workplace = workspaceName ? { label: workspaceName, value: workspaceName } : null;
   const [domain, setDomain] = useState<string>("Information Technology");
   const [period, setPeriod] = useState<DropdownItem | null>(PERIODOPTIONS[0]);
   const [last, setLast] = useState<DropdownItem | null>(LASTOPTIONS[0]);
@@ -180,16 +180,11 @@ export default function Home() {
         <div className="flex items-center mt-[30px]">
           <div className="w-[max-content] text-[#000000] dark:text-[#ededed] bg-[#fff] dark:bg-[#141414] border border-[rgba(94,96,102,0.5)] dark:border-[#2a2a2a] rounded-[12px] text-sm h-[45px] flex">
             <div className="flex justify-center h-full flex items-center pl-[15px] mr-[10px] font-[500] dark:text-[#ededed]">
-              Workplace :
+              Workspace :
             </div>
-            <Dropdown
-              options={WORKPLACES}
-              selected={workplace}
-              onChange={setWorkplace}
-              placeholder="Select Workplace"
-              buttonClass="border-0 h-[43px] rounded-l-[0px] min-w-[100px] pr-[15px] text-[#5E6066]"
-              lessHeight
-            />
+            <div className="flex items-center h-[43px] pl-[4px] pr-[15px] text-[#5E6066] dark:text-[#ededed]" data-testid="home-workspace">
+              {workspaceName}
+            </div>
           </div>
 
           <ModelStatusPill
@@ -589,6 +584,7 @@ export default function Home() {
             </div>
           )}
         </div>
+        <GettingStarted />
       </div>
     </AuthGuard>
   );
