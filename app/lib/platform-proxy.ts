@@ -21,7 +21,11 @@ export function isAllowedPlatformPath(path: string): boolean {
     path === "/auth" ||
     path.startsWith("/auth/") ||
     path === "/api/workspace" ||
-    path.startsWith("/api/workspace/")
+    path.startsWith("/api/workspace/") ||
+    path === "/control/auth" ||
+    path.startsWith("/control/auth/") ||
+    path === "/api/control" ||
+    path.startsWith("/api/control/")
   );
 }
 
@@ -34,7 +38,7 @@ export function rewriteSetCookie(cookie: string, secure = true): string {
 
 export function upstreamHeaders(req: Request): Headers {
   const headers = new Headers();
-  for (const name of ["authorization", "content-type", "accept", "cookie", "user-agent"]) {
+  for (const name of ["authorization", "content-type", "accept", "cookie", "user-agent", "x-control-request"]) {
     const value = req.headers.get(name);
     if (value) headers.set(name, value);
   }
