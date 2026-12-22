@@ -31,6 +31,8 @@ jobs:
           bash scripts/check-forbidden-names.sh
       - name: Secret scan
         run: bash scripts/precommit-scan.sh --all
+      - name: History scan
+        run: bash scripts/scan-history.sh HEAD --report
       - name: Lint ratchet
         run: npm run lint:ratchet
       - name: Tests

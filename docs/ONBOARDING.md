@@ -3,9 +3,9 @@
 Read this first if you are joining the AI Hub frontend. It explains what lives in **this** repo, what lives
 elsewhere, how dig / sit / prod relate, and where to change App Atlas UI safely.
 
-**Repo:** [aihub_frontend_projects](https://github.com/Pro-Test-Consulting-Private-Limited/aihub_frontend_projects)  
+**Repo:** [aihub_frontend_projects](https://github.com/example-org/aihub_frontend_projects)  
 **Integration branch:** `dev` (deployed to dig and sit)  
-**Ops / logs UI is not here** — that is plain JS inside [appatlas-backend](https://github.com/Pro-Test-Consulting-Private-Limited/appatlas-backend) (`backend/admin-ui/`). See that repo's `docs/architecture/06-operations-dashboard.md`.
+**Ops / logs UI is not here** — that is plain JS inside [appatlas-backend](https://github.com/example-org/appatlas-backend) (`backend/admin-ui/`). See that repo's `docs/architecture/06-operations-dashboard.md`.
 
 ---
 
@@ -31,16 +31,16 @@ server only holds secrets (DB, integration cookies) and the Jira proxy.
 
 | Name | Meaning |
 |---|---|
-| **Dig / dev** | `https://ai-hub-dev.protestcorp.com` — day-to-day integration site (`frontend-dev`) |
-| **SIT (environment)** | `https://ai-hub-sit.protestcorp.com` — staging frontend (`frontend-sit`) |
+| **Dig / dev** | `https://ai-hub-dev.example.com` — day-to-day integration site (`frontend-dev`) |
+| **SIT (environment)** | `https://ai-hub-sit.example.com` — staging frontend (`frontend-sit`) |
 | **SIT Testing (tab)** | App Atlas product tab (Gherkin from Jira). Exists on dig too. Not “the SIT site”. |
 | **Shared Atlas backend** | One `appatlas-backend` for dig + sit + prod + logs |
 
 | Env | URL | Container | Typical branch |
 |---|---|---|---|
-| Dig (dev) | https://ai-hub-dev.protestcorp.com | `frontend-dev` | `dev` |
-| SIT | https://ai-hub-sit.protestcorp.com | `frontend-sit` | promote from dig, or build `dev` |
-| Prod | https://ai-hub.protestcorp.com | `frontend` | `main` / promote from sit |
+| Dig (dev) | https://ai-hub-dev.example.com | `frontend-dev` | `dev` |
+| SIT | https://ai-hub-sit.example.com | `frontend-sit` | promote from dig, or build `dev` |
+| Prod | https://ai-hub.example.com | `frontend` | `main` / promote from sit |
 
 ```bash
 # People say "dig"; aihub-deploy env name is `dev` (container frontend-dev).
@@ -66,7 +66,7 @@ Each env gets its **own Docker image** because `NEXT_PUBLIC_*` is baked in at bu
 So: changing FE dig does **not** change FE sit until you promote. Changing App Atlas **backend** once updates the
 API for dig, sit, and prod.
 
-Ops dashboard: https://logs.protestcorp.com/admin/ (shared nginx login; not part of this frontend).
+Ops dashboard: https://logs.example.com/admin/ (shared nginx login; not part of this frontend).
 Backend dig/SIT write-up: appatlas-backend `docs/architecture/01-system-overview.md` §1.4.
 
 ---
@@ -135,8 +135,8 @@ API (CORS allows localhost). Details in the root [README.md](../README.md).
 | [ENDPOINTS.md](ENDPOINTS.md) | Every HTTP call the FE makes |
 | [CONFIGURATION.md](CONFIGURATION.md) | Env vars |
 | Root [README.md](../README.md) | Features table, stack, deploy |
-| Backend [FRONTEND.md](https://github.com/Pro-Test-Consulting-Private-Limited/appatlas-backend/blob/dev/FRONTEND.md) | Atlas API contract for FE |
-| Backend [06-operations-dashboard.md](https://github.com/Pro-Test-Consulting-Private-Limited/appatlas-backend/blob/dev/docs/architecture/06-operations-dashboard.md) | logs.protestcorp.com (not this repo) |
+| Backend [FRONTEND.md](https://github.com/example-org/appatlas-backend/blob/dev/FRONTEND.md) | Atlas API contract for FE |
+| Backend [06-operations-dashboard.md](https://github.com/example-org/appatlas-backend/blob/dev/docs/architecture/06-operations-dashboard.md) | logs.example.com (not this repo) |
 
 ---
 

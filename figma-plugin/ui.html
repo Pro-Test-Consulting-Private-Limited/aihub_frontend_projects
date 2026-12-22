@@ -65,7 +65,7 @@
     <div id="pairPanel">
       <label>
         Hub base URL
-        <input id="baseUrl" value="https://ai-hub-dev.protestcorp.com" />
+        <input id="baseUrl" value="" placeholder="https://your-workspace-host" />
       </label>
       <label>
         Pairing code (from Connect apps → Figma)
@@ -100,7 +100,7 @@
 
       async function loadState() {
         const token = await parentPost("get-storage", STORAGE_TOKEN);
-        const base = (await parentPost("get-storage", STORAGE_BASE)) || "https://ai-hub-dev.protestcorp.com";
+        const base = (await parentPost("get-storage", STORAGE_BASE)) || "";
         const user = await parentPost("get-storage", STORAGE_USER);
         const canvas = await parentPost("get-storage", STORAGE_CANVAS);
         $("baseUrl").value = base;
@@ -252,7 +252,7 @@
       // init
       (async () => {
         const token = await getStore(STORAGE_TOKEN);
-        const base = (await getStore(STORAGE_BASE)) || "https://ai-hub-dev.protestcorp.com";
+        const base = (await getStore(STORAGE_BASE)) || "";
         $("baseUrl").value = base;
         const canvas = await getStore(STORAGE_CANVAS);
         if (canvas) $("canvasId").value = canvas;

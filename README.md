@@ -10,12 +10,12 @@ for the things the browser must not hold (Jira / GitHub credentials, the Postgre
 
 | Environment | URL | Container (host port) | Built from |
 |---|---|---|---|
-| Prod | https://ai-hub.protestcorp.com | `frontend` (3000) | `main` / last promote from sit (may lag dig) |
-| SIT | https://ai-hub-sit.protestcorp.com | `frontend-sit` (3200) | promote from dig, or `dev` |
-| Dig (dev) | https://ai-hub-dev.protestcorp.com | `frontend-dev` (3100) | `dev` |
+| Prod | https://ai-hub.example.com | `frontend` (3000) | `main` / last promote from sit (may lag dig) |
+| SIT | https://ai-hub-sit.example.com | `frontend-sit` (3200) | promote from dig, or `dev` |
+| Dig (dev) | https://ai-hub-dev.example.com | `frontend-dev` (3100) | `dev` |
 
 **Frontends are per env. App Atlas API is one shared container** for dig/sit/prod (`/atlas-api/` → `appatlas-backend`).
-Ops/logs UI is **not** in this repo: https://logs.protestcorp.com/admin/ (see appatlas-backend architecture docs).
+Ops/logs UI is **not** in this repo: https://logs.example.com/admin/ (see appatlas-backend architecture docs).
 
 **More documentation**
 
@@ -25,7 +25,7 @@ Ops/logs UI is **not** in this repo: https://logs.protestcorp.com/admin/ (see ap
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Route map, state and data flow, Microsoft sign-in, App Atlas workspace, design choices |
 | [docs/ENDPOINTS.md](docs/ENDPOINTS.md) | Every backend endpoint the app calls (by service), plus the app's own pages and API routes |
 | [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | Every environment variable, what it does, and which environment needs it |
-| `API.md`, `FRONTEND.md`, `docs/architecture/` in [appatlas-backend](https://github.com/Pro-Test-Consulting-Private-Limited/appatlas-backend) | Atlas API contract + ops dashboard (Phase 4 watchdog) |
+| `API.md`, `FRONTEND.md`, `docs/architecture/` in [appatlas-backend](https://github.com/example-org/appatlas-backend) | Atlas API contract + ops dashboard (Phase 4 watchdog) |
 
 ---
 
@@ -60,7 +60,7 @@ show who is online on which site (`app/lib/site-presence.tsx`).
 flowchart LR
   user([Tester's browser])
 
-  subgraph site["ai-hub / ai-hub-sit / ai-hub-dev .protestcorp.com (nginx on the Azure VM)"]
+  subgraph site["ai-hub / ai-hub-sit / ai-hub-dev hosts (nginx on the Azure VM)"]
     fe["AI Hub frontend<br/>Next.js 16 container<br/>(pages + /api routes)"]
     be["AI Hub backend<br/>backend_ai_agents (Python)<br/>:5000 prod / :5200 sit / :5100 dev"]
     pw["Playwright codegen<br/>playwright-action-based (FastAPI :8000)<br/>+ noVNC (:6080)"]
@@ -296,7 +296,7 @@ Prefer `promote` (dig → sit → prod) over building prod from a random branch,
 | App Atlas live browser stuck on the neko logo | The network blocks neko's WebRTC port. Click "Switch to the compatible viewer" (noVNC); the choice is remembered in localStorage. |
 | The remote browser tab for action-driven runs is blank or doesn't open | The Playwright codegen container for that environment is down, or the browser blocked the popup. Allow popups for the site. |
 | Home shows the AI model as "Inactive" or "Initializing" | The clarification agent reports that the Hugging Face endpoint is stopped or starting. The badge polls every 10–30 seconds. |
-| Dev or SIT shows data from another environment | Check that site's nginx routes; on `ai-hub*.protestcorp.com` the frontend always calls its own origin. |
+| Dev or SIT shows data from another environment | Check that site's nginx routes; on `ai-hub*.example.com` the frontend always calls its own origin. |
 | A new screen under `app/pages/foo` 404s at `/foo` | Add a rewrite for it in `next.config.js`. |
 | `npm run lint` fails | `next lint` doesn't exist in Next 16. Use `npx eslint .`. |
 | `npm install` fails on peer dependencies | Use `npm install --legacy-peer-deps`, as the Dockerfile does. |

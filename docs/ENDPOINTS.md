@@ -22,13 +22,13 @@ New FE developers: start with [ONBOARDING.md](ONBOARDING.md). App Atlas API deta
 
 All of this is in `app/config/urls.ts` and `app/services/appatlas.ts`.
 
-| Constant | In the browser on `ai-hub.protestcorp.com`, `ai-hub-sit...` or `ai-hub-dev...` | Anywhere else (localhost, other hosts, server rendering) |
+| Constant | In the browser on `ai-hub.example.com`, `ai-hub-sit...` or `ai-hub-dev...` | Anywhere else (localhost, other hosts, server rendering) |
 |---|---|---|
 | `BASE_URL` | `<page origin>/` | `NEXT_PUBLIC_API_BASE_URL` (must end with `/`) |
 | `BASE_URL_VERSION` | `NEXT_PUBLIC_API_BASE_URL_VERSION` (e.g. `api/v1`, no leading slash) | same |
 | `CLARIFY_API_BASE` | `<page origin>` | `NEXT_PUBLIC_CLARIFY_API_BASE_URL`, else `http://localhost:4000` |
-| `APPATLAS_API` | `<page origin>/atlas-api` | `NEXT_PUBLIC_APPATLAS_API`, else `https://ai-hub.protestcorp.com/atlas-api` |
-| `ACTION_DRIVEN_TEST_CASE_GENERATOR_SITE` | `<page origin>/vnc_lite.html` | `https://ai-hub.protestcorp.com/vnc_lite.html` |
+| `APPATLAS_API` | `<page origin>/atlas-api` | `NEXT_PUBLIC_APPATLAS_API`, else `https://ai-hub.example.com/atlas-api` |
+| `ACTION_DRIVEN_TEST_CASE_GENERATOR_SITE` | `<page origin>/vnc_lite.html` | `https://ai-hub.example.com/vnc_lite.html` |
 
 On the real sites, each site's nginx forwards paths to that environment's containers (from the VM guide in
 appatlas-backend `deploy/VM-GUIDE.md`):

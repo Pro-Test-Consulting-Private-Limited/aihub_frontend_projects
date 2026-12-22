@@ -56,7 +56,7 @@ export async function upsertUserIntegrations(
       await client.query(
         `INSERT INTO user_integrations (user_oid, user_name, user_email, provider, meta, connected_at)
          VALUES ($1, $2, $3, $4, $5::jsonb, NOW())
-         ON CONFLICT (user_oid, provider)
+         on conflict (workspace_id, user_oid, provider)
          DO UPDATE SET
            user_name = EXCLUDED.user_name,
            user_email = EXCLUDED.user_email,

@@ -33,13 +33,13 @@ Two rules decide where a variable has to be set:
 | `NEXT_PUBLIC_MICROSOFT_ENTRA_TENANT_ID` | Build-time, public | `app/lib/msal.ts`, `app/lib/auth-server.ts` | Directory (tenant) ID. Builds the authority URL (`/common` if empty) and the issuer and JWKS URL used to verify tokens on the server. If it's empty, server-side token checks fail. | All |
 | `NEXT_PUBLIC_MICROSOFT_ENTRA_AD_REDIRECT_URI` | Build-time, public | `app/lib/msal.ts` | Redirect URI used **only while rendering on the server**. In the browser the redirect URI is always `window.location.origin + "/"`. Defaults to `http://localhost:3000/`. | Optional |
 
-Each site origin (`https://ai-hub.protestcorp.com/`, `https://ai-hub-sit.protestcorp.com/`,
-`https://ai-hub-dev.protestcorp.com/`, `http://localhost:3000/`, and any other host that serves this build) must be
+Each site origin (`https://ai-hub.example.com/`, `https://ai-hub-sit.example.com/`,
+`https://ai-hub-dev.example.com/`, `http://localhost:3000/`, and any other host that serves this build) must be
 registered as a **Single-page application** redirect URI on the app registration.
 
 ### Backend base URLs
 
-On `ai-hub.protestcorp.com`, `ai-hub-sit.protestcorp.com` and `ai-hub-dev.protestcorp.com` the browser ignores these
+On `ai-hub.example.com`, `ai-hub-sit.example.com` and `ai-hub-dev.example.com` the browser ignores these
 and uses the page's own origin (`siteOrigin()` in `app/config/urls.ts`). They matter for localhost, for any other
 hostname, and during server rendering.
 
@@ -105,7 +105,7 @@ NEXT_PUBLIC_MICROSOFT_ENTRA_AD_REDIRECT_URI=http://localhost:3000/
 NEXT_PUBLIC_API_BASE_URL=<ai-hub-backend-base-url-ending-with-slash>
 NEXT_PUBLIC_API_BASE_URL_VERSION=api/v1
 NEXT_PUBLIC_CLARIFY_API_BASE_URL=http://localhost:4000
-NEXT_PUBLIC_APPATLAS_API=https://ai-hub.protestcorp.com/atlas-api
+NEXT_PUBLIC_APPATLAS_API=https://ai-hub.example.com/atlas-api
 DATABASE_URL=<your-value>
 
 # Optional: only for the OAuth flows

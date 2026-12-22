@@ -9,7 +9,7 @@ import path from "node:path";
 
 const BASE = process.env.UI_BASE || "http://localhost:3000";
 const OUT = process.env.OUT || path.resolve("verify-output");
-const PROJECT_ID = process.env.BYPASS_PROJECT_ID || "a88245fd-828f-419e-a4e5-dd47449e968a";
+const PROJECT_ID = process.env.BYPASS_PROJECT_ID || "";
 const HEALTH_CANVAS_ID = process.env.HEALTH_CANVAS_ID || "";
 const DIALOG_CAP = (vh) => vh - 48;
 
@@ -398,7 +398,7 @@ async function apiSession(width, height) {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          url: "https://ai-hub-demo.protestcorp.com/",
+          url: "https://ai-hub-demo.example.com/",
           provider: "vnc",
           width,
           height,

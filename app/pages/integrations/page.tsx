@@ -74,7 +74,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   github_not_configured:
     "GitHub is not configured. Add GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, and GITHUB_REDIRECT_URI to your environment.",
   github_org_required:
-    "Enter a valid GitHub organization URL, for example https://github.com/Pro-Test-Consulting-Private-Limited.",
+    "Enter a valid GitHub organization URL, for example https://github.com/example-org.",
   access_denied: "Connection was cancelled.",
 };
 

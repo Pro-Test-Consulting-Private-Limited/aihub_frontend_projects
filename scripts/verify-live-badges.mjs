@@ -8,7 +8,7 @@ import path from "node:path";
 
 const BASE = process.env.UI_BASE || "http://localhost:3000";
 const OUT = process.env.OUT || path.resolve("verify-output");
-const PROJECT_ID = process.env.BYPASS_PROJECT_ID || "a88245fd-828f-419e-a4e5-dd47449e968a";
+const PROJECT_ID = process.env.BYPASS_PROJECT_ID || "";
 await fsp.mkdir(OUT, { recursive: true });
 
 const rows = [];

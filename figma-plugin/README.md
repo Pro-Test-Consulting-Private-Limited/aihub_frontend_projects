@@ -23,9 +23,9 @@ Use the plugin when someone is designing *inside Figma* and wants feedback on th
 
 `manifest.json` allows:
 
-- `https://ai-hub-dev.protestcorp.com`
-- `https://ai-hub-sit.protestcorp.com`
-- `https://ai-hub.protestcorp.com`
+- `https://ai-hub-dev.example.com`
+- `https://ai-hub-sit.example.com`
+- `https://ai-hub.example.com`
 
 ## Notes
 

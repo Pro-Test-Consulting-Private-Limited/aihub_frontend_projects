@@ -60,7 +60,7 @@ const root = document.getElementById('root');
 root.innerHTML = \`
 <section id="pill-long">
   <h2 class="text-sm font-semibold mb-2">Explorer pill (long repo)</h2>
-  <div class="pill" title="Repo: Pro-Test-Consulting-Private-Limited/very-long-repository-name-that-should-ellipsis · Branch: appatlas-sync · Status: ok">
+  <div class="pill" title="Repo: example-org/very-long-repository-name-that-should-ellipsis · Branch: appatlas-sync · Status: ok">
     <span style="width:20px;height:20px;background:#fff;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">GH</span>
     <span class="label">GitHub · very-long-repository-name-that-should-ellipsis</span>
     <span class="dot" style="background:#22C55E"></span>

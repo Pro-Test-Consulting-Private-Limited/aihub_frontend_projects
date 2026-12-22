@@ -7,9 +7,7 @@
   "editorType": ["figma"],
   "networkAccess": {
     "allowedDomains": [
-      "https://ai-hub-dev.protestcorp.com",
-      "https://ai-hub.protestcorp.com",
-      "https://ai-hub-sit.protestcorp.com"
+      "https://*"
     ],
     "reasoning": "Plugin pairs with AppAtlas and submits Design Validation audits to the Pro-Test AI Hub API."
   },

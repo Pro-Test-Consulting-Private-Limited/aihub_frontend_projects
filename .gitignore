@@ -53,3 +53,5 @@ coverage/
 
 # forbidden-name list used by scripts/check-forbidden-names (local only)
 .forbidden-names
+
+*.tsbuildinfo

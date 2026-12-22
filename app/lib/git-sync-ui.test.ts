@@ -10,7 +10,7 @@ import {
 
 describe("git-sync-ui", () => {
   it("shows repo name only for long org/repo paths", () => {
-    expect(repoNameOnly("Pro-Test-Consulting-Private-Limited/appatlas-data")).toBe("appatlas-data");
+    expect(repoNameOnly("example-org/appatlas-data")).toBe("appatlas-data");
     expect(repoNameOnly("org/very-long-repository-name-that-overflows")).toBe(
       "very-long-repository-name-that-overflows",
     );

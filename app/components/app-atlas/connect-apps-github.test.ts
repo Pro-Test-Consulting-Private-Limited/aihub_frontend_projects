@@ -9,7 +9,7 @@ describe("connect apps github polish", () => {
   });
 
   it("pill label uses repo name only", () => {
-    const full = "Pro-Test-Consulting-Private-Limited/appatlas-data";
+    const full = "example-org/appatlas-data";
     expect(`GitHub · ${repoNameOnly(full)}`).toBe("GitHub · appatlas-data");
   });
 

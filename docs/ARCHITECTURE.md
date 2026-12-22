@@ -195,7 +195,7 @@ CI/CD, Security, Performance, Reports) against that canvas. The frontend entry i
 images stay per env; only promote FE to move UI. **Dig ≠ SIT as websites** (`frontend-dev` vs `frontend-sit`);
 **dig = sit = prod for Atlas API data.** The **SIT Testing** tab is a product feature (also on dig), not the SIT
 hostname. Backend contract and ops UI:
-[appatlas-backend docs](https://github.com/Pro-Test-Consulting-Private-Limited/appatlas-backend/tree/dev/docs/architecture)
+[appatlas-backend docs](https://github.com/example-org/appatlas-backend/tree/dev/docs/architecture)
 (see §1.4 dig vs SIT).
 
 ### Layout of the workspace
@@ -284,7 +284,7 @@ Use a fuller view when a tab needs the heavy payload. This pairs with Phase 2/3 
    never posted to Jira automatically).
 5. **Clarifications:** poll `GET /canvases/:id/clarifications` while items are `queued` / `running`.
 
-Operator-only mapping edits and rematch live on **logs.protestcorp.com** (backend `admin-ui`), not in this FE.
+Operator-only mapping edits and rematch live on **logs.example.com** (backend `admin-ui`), not in this FE.
 
 ### Presence
 
@@ -313,7 +313,7 @@ and GitHub exist and work when their environment variables are set, but nothing 
 
 | | Prod | SIT | Dev | Localhost |
 |---|---|---|---|---|
-| URL | ai-hub.protestcorp.com | ai-hub-sit.protestcorp.com | ai-hub-dev.protestcorp.com | localhost:3000 |
+| URL | ai-hub.example.com | ai-hub-sit.example.com | ai-hub-dev.example.com | localhost:3000 |
 | Branch | `main` | `dev` (until a `sit` branch exists) | `dev` | any |
 | Build env | `.env.production` for prod, on the VM | `.env.production` for SIT, on the VM | `.env.production` for dev, on the VM | `.env.local` |
 | API bases in the browser | page origin | page origin | page origin | `NEXT_PUBLIC_*` values |
@@ -394,7 +394,7 @@ These are visible in the code and worth knowing before changing things:
 | Repo | What a FE developer uses it for |
 |---|---|
 | **This repo** (`aihub_frontend_projects`) | All AI Hub + App Atlas **UI** |
-| [appatlas-backend](https://github.com/Pro-Test-Consulting-Private-Limited/appatlas-backend) | Atlas API (`FRONTEND.md`, `backend/API.md`), ops dashboard (`docs/architecture/06-operations-dashboard.md`, `backend/admin-ui/`) |
+| [appatlas-backend](https://github.com/example-org/appatlas-backend) | Atlas API (`FRONTEND.md`, `backend/API.md`), ops dashboard (`docs/architecture/06-operations-dashboard.md`, `backend/admin-ui/`) |
 | API / security agents | Separate containers; FE calls them through Atlas or site paths as documented in ENDPOINTS |
 
 Deploy helpers (`aihub-deploy`) live with the backend repo on the VM.

@@ -160,12 +160,12 @@ export default function ConnectIntegrationModal({
             <input
               value={githubOrgUrl}
               onChange={(e) => setGithubOrgUrl(e.target.value)}
-              placeholder="https://github.com/organizations/Pro-Test-Consulting-Private-Limited"
+              placeholder="https://github.com/organizations/example-org"
               className="mt-1 w-full h-[38px] px-3 rounded-[8px] border border-[rgba(94,96,102,0.3)] dark:border-[#2a2a2a] bg-white dark:bg-[#1a1a1a] text-[13px] outline-none"
             />
           </label>
           <p className="text-[12px] text-[#7E7E7E] dark:text-[#9ca3af]">
-            Example: https://github.com/Pro-Test-Consulting-Private-Limited
+            Example: https://github.com/example-org
           </p>
         </div>
       ) : provider === "figma" ? (
