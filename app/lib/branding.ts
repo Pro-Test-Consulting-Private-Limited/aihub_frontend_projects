@@ -51,7 +51,8 @@ let cached: Promise<Branding> | null = null;
 
 export function loadBranding(fetchImpl: typeof fetch = fetch): Promise<Branding> {
   if (!cached) {
-    cached = fetchImpl("/platform/branding", { headers: { accept: "application/json" } })
+    const brandingPath = process.env.NEXT_PUBLIC_CONTROL_BUILD === "1" ? "/control/platform/branding" : "/platform/branding";
+    cached = fetchImpl(brandingPath, { headers: { accept: "application/json" } })
       .then(async (res) => (res.ok ? { ...DEFAULT_BRANDING, ...((await res.json()) as Partial<Branding>) } : DEFAULT_BRANDING))
       .catch(() => DEFAULT_BRANDING);
   }

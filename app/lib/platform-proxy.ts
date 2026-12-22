@@ -21,11 +21,7 @@ export function isAllowedPlatformPath(path: string): boolean {
     path === "/auth" ||
     path.startsWith("/auth/") ||
     path === "/api/workspace" ||
-    path.startsWith("/api/workspace/") ||
-    path === "/control/auth" ||
-    path.startsWith("/control/auth/") ||
-    path === "/api/control" ||
-    path.startsWith("/api/control/")
+    path.startsWith("/api/workspace/")
   );
 }
 
@@ -38,10 +34,17 @@ export function rewriteSetCookie(cookie: string, secure = true): string {
 
 export function upstreamHeaders(req: Request): Headers {
   const headers = new Headers();
-  for (const name of ["authorization", "content-type", "accept", "cookie", "user-agent", "x-control-request"]) {
+  // The staff session cookie is for the control panel only and is not forwarded to workspace services.
+  for (const name of ["authorization", "content-type", "accept", "user-agent"]) {
     const value = req.headers.get(name);
     if (value) headers.set(name, value);
   }
+  const cookie = (req.headers.get("cookie") || "")
+    .split(";")
+    .map((c) => c.trim())
+    .filter((c) => c && !/^(__Secure-)?control_session=/.test(c))
+    .join("; ");
+  if (cookie) headers.set("cookie", cookie);
   const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
   if (host) headers.set("x-forwarded-host", host.split(",")[0].trim());
   const ip = req.headers.get("x-forwarded-for");

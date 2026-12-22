@@ -25,10 +25,11 @@ export type RuntimeConfig = {
   workspace?: { id: string; slug: string; name: string } | null;
   productName?: string;
   mode?: "workspace" | "control";
+  productDomain?: string;
 };
 
 /** Environment variable for each config key. Runtime names are preferred; the older public names are read at runtime too. */
-const ENV_KEYS: Record<keyof Omit<RuntimeConfig, "workspace" | "productName" | "mode">, string[]> = {
+const ENV_KEYS: Record<keyof Omit<RuntimeConfig, "workspace" | "productName" | "mode" | "productDomain">, string[]> = {
   apiBaseUrl: ["API_BASE_URL", "NEXT_PUBLIC_API_BASE_URL"],
   apiBaseUrlVersion: ["API_BASE_URL_VERSION", "NEXT_PUBLIC_API_BASE_URL_VERSION"],
   clarifyApiBaseUrl: ["CLARIFY_API_BASE_URL", "NEXT_PUBLIC_CLARIFY_API_BASE_URL"],
@@ -65,6 +66,7 @@ export function runtimeConfigFromEnv(env: Record<string, string | undefined> = p
     out[key] = BOOLEAN_KEYS.has(key) ? value === "1" : value;
   }
   out.mode = env.APP_MODE === "control" ? "control" : "workspace";
+  out.productDomain = (env.PRODUCT_DOMAIN || "").trim().toLowerCase();
   return out as RuntimeConfig;
 }
 

@@ -52,11 +52,16 @@ describe("platform proxy", () => {
     expect(headers.get("x-forwarded-host")).toBe("acme.example.com");
   });
 
-  it("forwards control panel paths and the control request header", () => {
-    expect(isAllowedPlatformPath("/control/auth/login")).toBe(true);
-    expect(isAllowedPlatformPath("/api/control/customers")).toBe(true);
-    const headers = upstreamHeaders(new Request("http://logs.example.com/platform/api/control/workspaces", { method: "POST", headers: { "x-control-request": "1" } }));
-    expect(headers.get("x-control-request")).toBe("1");
+  it("keeps control panel paths and the staff cookie away from workspace services", () => {
+    expect(isAllowedPlatformPath("/control/auth/login")).toBe(false);
+    expect(isAllowedPlatformPath("/api/control/customers")).toBe(false);
+    const headers = upstreamHeaders(
+      new Request("http://acme.example.com/platform/api/workspace", {
+        headers: { cookie: "__Secure-control_session=staff-token; aihub_refresh=old; control_session=legacy", "x-control-request": "1" },
+      }),
+    );
+    expect(headers.get("cookie")).toBe("aihub_refresh=old");
+    expect(headers.get("x-control-request")).toBeNull();
   });
 
   it("refuses internal paths", async () => {
