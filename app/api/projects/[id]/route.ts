@@ -1,15 +1,30 @@
 import { NextResponse } from "next/server";
 import { pool } from "@/app/lib/db";
 import { verifyRequestUser } from "@/app/lib/auth-server";
+import { canManageProject } from "@/app/lib/project-access";
 
-export async function PATCH(req: Request, context: { params: Promise<{ id: string }> }) {
+async function authorizeProjectChange(req: Request, id: string): Promise<NextResponse | null> {
   const user = await verifyRequestUser(req);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  const { rows } = await pool.query(`SELECT owner_oid FROM projects WHERE id = $1`, [id]);
+  if (rows.length === 0) return NextResponse.json({ error: "Project not found" }, { status: 404 });
+
+  if (!canManageProject(user, rows[0].owner_oid)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+  return null;
+}
+
+export async function PATCH(req: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
+  const denied = await authorizeProjectChange(req, id);
+  if (denied) return denied;
 
   const updates = await req.json();
   delete updates.owner; // owner is never accepted from the client  -  set once at creation only
+  delete updates.owner_oid;
+  delete updates.ownerOid;
 
   const columnMap: Record<string, string> = {
     name: "name", description: "description", workspace: "workspace",
@@ -32,10 +47,9 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
 }
 
 export async function DELETE(req: Request, context: { params: Promise<{ id: string }> }) {
-  const user = await verifyRequestUser(req);
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
   const { id } = await context.params;
+  const denied = await authorizeProjectChange(req, id);
+  if (denied) return denied;
 
   const result = await pool.query(`DELETE FROM projects WHERE id = $1`, [id]);
 

@@ -2,7 +2,10 @@ import { NextResponse } from "next/server";
 import { pool } from "@/app/lib/db";
 import { verifyRequestUser } from "@/app/lib/auth-server";
 
-export async function GET() {
+export async function GET(req: Request) {
+  const user = await verifyRequestUser(req);
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
   const { rows } = await pool.query(`
     SELECT id, name, description, domain, department, workspace,
            owner_name AS owner,
