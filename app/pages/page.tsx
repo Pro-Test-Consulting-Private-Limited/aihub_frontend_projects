@@ -158,6 +158,10 @@ export default function Home() {
     : 0;
 
   const visibleProjects = projects;
+  const projectStatCount = (value: string) => {
+    const status = value.replace("-projects", "").toLowerCase();
+    return projects.filter((project) => String(project.status ?? "").toLowerCase() === status).length;
+  };
 
   return (
     <AuthGuard>
@@ -238,7 +242,7 @@ export default function Home() {
                   <div
                     className={`${poppins.className} text-[#1F1F1F] dark:text-[#ededed] font-medium text-4xl`}
                   >
-                    {item.count}
+                    {projectStatCount(item.value)}
                   </div>
                   <Image src={ArrowIcon} alt="arrow" width={18} className="dark:invert" />
                 </div>

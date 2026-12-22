@@ -28,19 +28,16 @@ export const HOME_PROJECT_STATS = [
   {
     label: "Active Projects",
     value: "active-projects",
-    count: 3,
     icon: ActiveProjectsIcon,
   },
   {
     label: "Completed Projects",
     value: "completed-projects",
-    count: 1,
     icon: CompletedProjectsIcon,
   },
   {
     label: "Pending Projects",
     value: "pending-projects",
-    count: 2,
     icon: PendingProjectsIcon,
   },
 ];
