@@ -1224,7 +1224,7 @@ export function SitV2Grid({
                           <span className="whitespace-nowrap">
                             {row.cells.caseId || row.cells.tcId || (
                               <span className="text-[#9ca3af]" title="ID pending">
-                                —
+                                -
                               </span>
                             )}
                           </span>
