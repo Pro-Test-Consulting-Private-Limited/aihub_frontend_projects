@@ -8,5 +8,6 @@ export const SETTINGS_TABS = [
   { href: "/settings/usage", label: "Usage" },
   { href: "/settings/reports", label: "Reports" },
   { href: "/settings/cost", label: "Cost" },
+  { href: "/settings/features", label: "Features" },
   { href: "/settings/audit", label: "Audit log" },
 ];

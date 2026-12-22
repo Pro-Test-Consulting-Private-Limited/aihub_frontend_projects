@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
 import { checkLogoFile } from "./branding";
 import { permissionLicensed } from "./roles";
 import { summarizeUsage } from "./usage";
@@ -19,8 +21,10 @@ describe("workspace pages", () => {
       "Usage",
       "Reports",
       "Cost",
+      "Features",
       "Audit log",
     ]);
+    expect(fs.existsSync(path.join(__dirname, "..", "..", "pages", "settings", "features", "page.tsx"))).toBe(true);
   });
 
   it("walks through the setup wizard steps in order", () => {

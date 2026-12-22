@@ -74,6 +74,13 @@ export const WORKSPACE_STYLES = `
 .aihub-tile{border:1px solid var(--line); border-radius:12px; padding:14px 16px; background:var(--white);}
 .aihub-tile .n{font-size:22px; font-weight:700; font-family:'DM Sans',sans-serif;}
 .aihub-tile .t{font-size:12px; color:var(--gray);}
+.aihub-modal-backdrop{position:fixed; inset:0; background:rgba(0,12,38,.45); display:flex; align-items:center; justify-content:center; z-index:1000; padding:16px;}
+.aihub-modal{width:100%; max-width:420px; margin:0;}
+.aihub-subtabs{display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;}
+.aihub-log-view{max-height:520px; overflow:auto;}
+.aihub-log-view .line{display:grid; grid-template-columns:170px 150px 70px 1fr 60px 70px; gap:8px; padding:3px 0; border-bottom:1px solid var(--line);}
+.aihub-log-view .line.error{color:var(--red);}
+.aihub-log-view .line.warn{color:var(--orange);}
 `;
 
 export default function WorkspaceStyles() {
